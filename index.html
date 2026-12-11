@@ -194,6 +194,8 @@ var COTE;
         return g.units.find(u => u.tribeId === id && u.population > 0 && !COTE.isMilitary(u) && !u.settlement?.occupiedBy);
     }
     function remoteMarket(g, seller, buyer) {
+        if (g.config.continuous)
+            return !!COTE.diplomaticChannel(g, seller, buyer);
         const r = COTE.relationship(g, seller, buyer);
         return !!r && !!COTE.lastContact(r, seller) && !!COTE.lastContact(r, buyer)
             && (r.infrastructure || r.defense || COTE.nonAggression(g, r)
@@ -249,18 +251,18 @@ var COTE;
     function tradeAvailability(g, observer, partner, good, interval = 0) {
         if (observer === partner || !COTE.economy(g) || !COTE.relationship(g, observer, partner) || COTE.relationship(g, observer, partner)?.hostile || COTE.formalWar(g, observer, partner))
             return null;
-        const channel = COTE.diplomaticChannel(g, partner, observer), from = channel?.from ?? (interval && remoteMarket(g, partner, observer) ? marketBand(g, partner) : undefined);
+        const channel = interval ? COTE.diplomaticChannel(g, partner, observer) : COTE.directDiplomaticChannel(g, partner, observer), from = channel?.from ?? (interval && remoteMarket(g, partner, observer) ? marketBand(g, partner) : undefined);
         if (!from)
             return null;
         return saleSupply(g, partner, interval ? anchor(g, from) : from.tile, good);
     }
     COTE.tradeAvailability = tradeAvailability;
     function proposeTrade(g, actor, seller, buyer, good, quantity, interval = 0, duration = 40) {
-        const channel = COTE.diplomaticChannel(g, seller, buyer), relation = COTE.relationship(g, seller, buyer);
+        const channel = interval ? COTE.diplomaticChannel(g, seller, buyer) : COTE.directDiplomaticChannel(g, seller, buyer), relation = COTE.relationship(g, seller, buyer);
         const remote = !!interval && remoteMarket(g, seller, buyer);
         const from = channel?.from ?? (remote ? marketBand(g, seller) : undefined);
         const to = channel?.to ?? (remote ? marketBand(g, buyer) : undefined);
-        if (!COTE.economy(g) || g.campaign.ended || !from || !to || relation?.hostile || COTE.formalWar(g, seller, buyer)
+        if (!COTE.economy(g) || g.campaign.ended || !relation || !from || !to || relation?.hostile || COTE.formalWar(g, seller, buyer)
             || ![seller, buyer].includes(actor) || !COTE.marketGoods.includes(good) || !Number.isSafeInteger(quantity) || quantity < 1
             || !Number.isSafeInteger(interval) || interval < 0 || interval > 20 || duration < 1 || duration > 120
             || Object.values(g.deals ?? {}).some(z => z.seller === seller && z.buyer === buyer && z.good === good && ['active', 'offered'].includes(z.status)))
@@ -290,8 +292,10 @@ var COTE;
             d.status = 'rejected';
             return true;
         }
+        if (g.config.continuous && !COTE.diplomaticChannel(g, d.seller, d.buyer))
+            return false;
         if (!d.interval) {
-            if (!executeTrade(g, d))
+            if (g.config.continuous && !COTE.directDiplomaticChannel(g, d.seller, d.buyer) || !executeTrade(g, d))
                 return false;
             d.fulfilled++;
             d.status = 'cancelled';
@@ -313,7 +317,7 @@ var COTE;
     }
     COTE.respondTrade = respondTrade;
     function giftLuxury(g, from, to) {
-        if (g.campaign.ended || !COTE.diplomaticChannel(g, from, to) || COTE.relationship(g, from, to)?.hostile)
+        if (g.campaign.ended || !COTE.relationship(g, from, to) || !COTE.directDiplomaticChannel(g, from, to) || COTE.relationship(g, from, to)?.hostile)
             return false;
         const a = COTE.commerceOf(g.tribes[from]), b = COTE.commerceOf(g.tribes[to]);
         if (a.available.luxury < 1 || b.available.luxury >= cap)
@@ -478,9 +482,10 @@ var COTE;
                 if (u.kind === 'spearmen')
                     upgradeObsidianSpears(g, u);
             }
+        COTE.discoverDiplomaticContacts(g);
         const partners = new Map();
         for (const r of Object.values(g.relations)) {
-            if (r.hostile || !COTE.lastContact(r, r.a) || !COTE.lastContact(r, r.b))
+            if (r.hostile || (g.config.continuous ? !COTE.diplomaticChannel(g, r.a, r.b) : !COTE.lastContact(r, r.a) || !COTE.lastContact(r, r.b)))
                 continue;
             for (const [a, b] of [[r.a, r.b], [r.b, r.a]]) {
                 const list = partners.get(a) ?? [];
@@ -598,7 +603,8 @@ var COTE;
         if (!COTE.economy(g) || g.campaign.ended || a === b || !COTE.warGoals.includes(objective) || !g.tribes[a] || !g.tribes[b]
             || !COTE.tribePopulation(g, a) || !COTE.tribePopulation(g, b) || formalWar(g, a, b)
             || (g.formalTruces?.[key] ?? 0) > g.turn || !COTE.relationship(g, a, b)
-            || target !== null && !g.tiles[target] || foragerWarBlock(g, a, b, objective))
+            || target !== null && !g.tiles[target] || foragerWarBlock(g, a, b, objective)
+            || g.config.continuous && g.tribes[a].controlled && objective !== 'civil' && objective !== 'independence' && !COTE.diplomaticChannel(g, a, b))
             return false;
         const previous = g.formalWars?.[key];
         if (previous)
@@ -1322,7 +1328,7 @@ var COTE;
     COTE.canCrossBorder = canCrossBorder;
     function requestBorderAccess(g, guest, host, kind) {
         const r = COTE.relationship(g, guest, host);
-        if (!COTE.sovereignty(g) || !r || r.hostile || COTE.formalWar(g, guest, host) || !['open', 'commercial', 'military'].includes(kind))
+        if (!COTE.sovereignty(g) || !r || !COTE.diplomaticChannel(g, guest, host) || r.hostile || COTE.formalWar(g, guest, host) || !['open', 'commercial', 'military'].includes(kind))
             return false;
         if (g.tribes[host].controlled) {
             const id = host + ':' + guest;
@@ -1681,8 +1687,8 @@ var COTE;
     }
     COTE.transferGold = transferGold;
     function buyFood(g, buyer, seller) {
-        const access = COTE.diplomaticChannel(g, buyer, seller), relation = COTE.relationship(g, buyer, seller);
-        if (g.campaign.ended || !access || relation?.hostile || access.to.food < COTE.unitNeed(g, access.to) + 12
+        const access = COTE.directDiplomaticChannel(g, buyer, seller), relation = COTE.relationship(g, buyer, seller);
+        if (g.campaign.ended || !access || !relation || relation?.hostile || access.to.food < COTE.unitNeed(g, access.to) + 12
             || COTE.unitCapacity(g, access.from) - access.from.food < 12 || !transferGold(g, buyer, seller, 4))
             return false;
         COTE.transferCargo(g, access.to, access.from, 'food', 12);
@@ -2806,6 +2812,12 @@ var COTE;
         COTE.civilisationBegins(g, city);
         COTE.initialiseCity(g, city, sacred);
         const founder = COTE.tribeOf(g, city);
+        if (g.config.continuous) {
+            for (const r of Object.values(g.relations))
+                if (r.infrastructure && (r.a === founder.id || r.b === founder.id))
+                    COTE.cancelInfrastructureAccess(g, r.a, r.b);
+            g.proposals = g.proposals.filter(p => p.kind !== 'infrastructure' || p.from !== founder.id && p.to !== founder.id);
+        }
         if (!COTE.historicalSimulation(g))
             COTE.formGovernment(g, founder);
         COTE.recordHistory(g, 'founding', founder.name + ' founded ' + city.name + ' with ' + city.population + ' people.', [founder.id]);
@@ -3645,6 +3657,7 @@ var COTE;
     function lastContact(r, observer) { return r.a === observer ? r.aSawB : r.bSawA; }
     COTE.lastContact = lastContact;
     const diplomacyBands = new WeakMap();
+    function nationBands(g, id) { return diplomacyBands.get(g)?.get(id) ?? g.units.filter(u => u.tribeId === id && u.population > 0); }
     function beginDiplomaticPass(g) {
         const bands = new Map();
         for (const u of g.units)
@@ -3654,25 +3667,117 @@ var COTE;
                 bands.set(u.tribeId, group);
             }
         diplomacyBands.set(g, bands);
+        discoverDiplomaticContacts(g);
     }
     COTE.beginDiplomaticPass = beginDiplomaticPass;
     function endDiplomaticPass(g) { diplomacyBands.delete(g); }
     COTE.endDiplomaticPass = endDiplomaticPass;
+    function directDiplomaticChannel(g, from, to) {
+        if (from === to)
+            return null;
+        for (const a of nationBands(g, from))
+            for (const b of nationBands(g, to))
+                if (COTE.hexDistance(g.tiles[a.tile], g.tiles[b.tile]) <= g.config.diplomacy.range)
+                    return { kind: 'proximity', from: a, to: b };
+        return null;
+    }
+    COTE.directDiplomaticChannel = directDiplomaticChannel;
+    function borderVisitor(g, guest, host, range = g.config.diplomacy.range) {
+        if (!COTE.sovereignty(g))
+            return undefined;
+        return nationBands(g, guest).find(u => !u.settlement && COTE.radius(u.tile, range, g.config.width, g.config.height).some(id => COTE.claimedCity(g, id)?.tribeId === host));
+    }
+    function tradeContact(g, a, b) {
+        return Object.values(g.deals ?? {}).some(d => {
+            if (d.status !== 'active' || d.end < g.turn || !d.route.length)
+                return false;
+            const endpoint = (id) => d.seller === id || d.buyer === id;
+            const post = (id) => d.route.some(tile => { const p = g.tradePosts?.[tile]; return p?.owner === id && p.condition > 0; });
+            return (endpoint(a) || post(a)) && (endpoint(b) || post(b));
+        });
+    }
     function diplomaticChannel(g, from, to) {
         if (from === to || !relationship(g, from, to))
             return null;
-        const bands = diplomacyBands.get(g);
-        const senders = bands ? bands.get(from) ?? [] : g.units.filter(u => u.tribeId === from && u.population > 0);
-        const receivers = bands ? bands.get(to) ?? [] : g.units.filter(u => u.tribeId === to && u.population > 0);
-        for (const a of senders)
-            for (const b of receivers) {
-                if (COTE.hexDistance(g.tiles[a.tile], g.tiles[b.tile]) <= g.config.diplomacy.range)
-                    return { kind: 'proximity', from: a, to: b };
-            }
+        const direct = directDiplomaticChannel(g, from, to);
+        if (direct)
+            return direct;
+        if (!g.config.continuous)
+            return null;
+        const a = nationBands(g, from), b = nationBands(g, to);
+        if (!a.length || !b.length)
+            return null;
+        const ac = a.find(u => u.settlement), bc = b.find(u => u.settlement), av = bc && borderVisitor(g, from, to), bv = ac && borderVisitor(g, to, from);
+        if (av && bc)
+            return { kind: 'border', from: av, to: bc };
+        if (bv && ac)
+            return { kind: 'border', from: ac, to: bv };
+        const r = relationship(g, from, to);
+        if (!r.hostile && !COTE.formalWar(g, from, to) && (r.embassies?.[from] !== undefined && bc || r.embassies?.[to] !== undefined && ac))
+            return { kind: 'embassy', from: ac ?? a[0], to: bc ?? b[0] };
+        if (tradeContact(g, from, to))
+            return { kind: 'trade', from: ac ?? a[0], to: bc ?? b[0] };
         return null;
     }
     COTE.diplomaticChannel = diplomaticChannel;
-    function outOfRangeMessage(g) { return `Diplomacy requires bands within ${g.config.diplomacy.range} hexes.`; }
+    function discoverDiplomaticContacts(g, only) {
+        if (!g.config.continuous)
+            return;
+        if (COTE.sovereignty(g))
+            for (const u of g.units)
+                if (u.population > 0 && !u.settlement)
+                    for (const id of COTE.radius(u.tile, g.config.diplomacy.range, g.config.width, g.config.height)) {
+                        const city = COTE.claimedCity(g, id);
+                        if (city && city.tribeId !== u.tribeId && (only === undefined || only === u.tribeId || only === city.tribeId) && !relationship(g, u.tribeId, city.tribeId))
+                            encounter(g, u.tribeId, city.tribeId);
+                    }
+        for (const d of Object.values(g.deals ?? {}))
+            if (d.status === 'active' && d.end >= g.turn && d.route.length) {
+                const participants = new Set([d.seller, d.buyer]);
+                for (const tile of d.route) {
+                    const p = g.tradePosts?.[tile];
+                    if (p?.owner != null && p.condition > 0)
+                        participants.add(p.owner);
+                }
+                const living = [...participants].filter(id => COTE.tribePopulation(g, id) > 0);
+                for (let i = 0; i < living.length; i++)
+                    for (let j = i + 1; j < living.length; j++)
+                        if ((only === undefined || living[i] === only || living[j] === only) && !relationship(g, living[i], living[j]))
+                            encounter(g, living[i], living[j]);
+            }
+    }
+    COTE.discoverDiplomaticContacts = discoverDiplomaticContacts;
+    function embassyBlock(g, guest, host) {
+        const r = relationship(g, guest, host);
+        if (g.campaign.ended || guest === host || !r || !COTE.legalCities(g, host).length)
+            return 'Requires a living settled host and diplomatic contact.';
+        if (r.embassies?.[guest] !== undefined)
+            return 'Embassy already established.';
+        if (r.hostile || COTE.formalWar(g, guest, host))
+            return 'Embassies require peaceful relations.';
+        if (!borderVisitor(g, guest, host, 1))
+            return 'Send a mobile unit to or inside the host border.';
+        if (politicalOpinion(g, r, host) < 0)
+            return 'The host refuses an embassy while its opinion is negative.';
+        return '';
+    }
+    COTE.embassyBlock = embassyBlock;
+    function establishEmbassy(g, guest, host) {
+        var _a;
+        if (embassyBlock(g, guest, host))
+            return false;
+        ((_a = relationship(g, guest, host)).embassies ?? (_a.embassies = {}))[guest] = g.turn;
+        diplomaticNews(g, guest, host, g.tribes[guest].name + ' established an embassy in ' + g.tribes[host].name + '.');
+        return true;
+    }
+    COTE.establishEmbassy = establishEmbassy;
+    function diplomaticQuote(g, r, observer) {
+        const other = r.a === observer ? r.b : r.a, n = politicalOpinion(g, r, other);
+        const phrases = COTE.formalWar(g, observer, other) ? ['Our differences will be settled on the battlefield.', 'We will defend our interests until peace is secured.'] : r.hostile ? ['We have not forgotten your actions.', 'Trust must be earned again.'] : n >= 60 ? ['We count your people among our closest friends.', 'May our peoples prosper together.'] : n >= 20 ? ['We welcome friendly dealings with your nation.', 'There is much we could achieve together.'] : n >= -19 ? ['We watch your nation with interest.', 'Our relations are cordial, for now.'] : n >= -59 ? ['We remain wary of your intentions.', 'Your nation has given us reason for concern.'] : ['We have little trust in your rulers.', 'Your ambitions threaten our people.'];
+        return phrases[(COTE.hash(g.seed + ':diplomatic-quote:' + other + ':' + observer) + Math.floor(g.turn / 8)) % phrases.length];
+    }
+    COTE.diplomaticQuote = diplomaticQuote;
+    function outOfRangeMessage(g) { return g.config.continuous ? 'Diplomacy requires nearby units, border contact, an embassy or an active trade connection.' : `Diplomacy requires bands within ${g.config.diplomacy.range} hexes.`; }
     COTE.outOfRangeMessage = outOfRangeMessage;
     function diplomaticNews(g, a, b, message) {
         if (!g.tribes[a].controlled && !g.tribes[b].controlled)
@@ -3773,6 +3878,8 @@ var COTE;
         if (!channel)
             return outOfRangeMessage(g);
         if (kind === 'gift' || kind === 'timber' || kind === 'stone') {
+            if (channel.kind !== 'proximity')
+                return 'Resource gifts require nearby units.';
             const { from: sender, to: receiver } = channel;
             const resource = kind === 'gift' ? 'food' : kind;
             const stock = resource === 'food' ? sender.food : sender.materials[resource];
@@ -3936,6 +4043,7 @@ var COTE;
         const r = COTE.relationship(g, from, to), minimum = COTE.accessRules(g).minimumOpinion;
         const give = r ? COTE.politicalOpinion(g, r, from) : 0, receive = r ? COTE.politicalOpinion(g, r, to) : 0;
         return [
+            { ok: !g.config.continuous || !COTE.legalCities(g, from).length && !COTE.legalCities(g, to).length, label: 'Shared infrastructure is restricted to non-settled nations' },
             { ok: !g.campaign.ended && from !== to && COTE.tribePopulation(g, from) > 0 && COTE.tribePopulation(g, to) > 0, label: 'Two living independent political entities' },
             { ok: !!r && (!!r.aSawB || !!r.bSawA), label: 'Previous direct diplomatic contact' },
             { ok: !!r && !r.hostile, label: 'No unresolved hostility' },
@@ -4017,6 +4125,10 @@ var COTE;
         for (const r of Object.values(g.relations)) {
             if (!living.has(r.a) || !living.has(r.b))
                 continue;
+            if (g.config.continuous && (COTE.legalCities(g, r.a).length || COTE.legalCities(g, r.b).length)) {
+                cancelInfrastructureAccess(g, r.a, r.b);
+                continue;
+            }
             if ((g.turn + r.a + r.b) % rules.aiInterval !== 0)
                 continue;
             if (r.infrastructure) {
@@ -4048,7 +4160,7 @@ var COTE;
         if (!b || b.owner === null || b.owner === tribe || g.config.buildings[b.kind].sharedAccess !== 'local')
             return false;
         const r = COTE.relationship(g, tribe, b.owner);
-        return !!r?.infrastructure && !r.hostile;
+        return !!r?.infrastructure && !r.hostile && (!g.config.continuous || !COTE.legalCities(g, tribe).length && !COTE.legalCities(g, b.owner).length);
     }
     COTE.sharedLocalAccess = sharedLocalAccess;
     function localBuildingEffect(g, u, tile, kind) {
@@ -4066,7 +4178,7 @@ var COTE;
             return false;
         if (g.tribes[tribe]?.cultureId === COTE.buildingCulture(g, b) || b.owner === tribe)
             return true;
-        return b.owner !== null && g.config.buildings[b.kind].sharedAccess === 'sacred' && !!COTE.relationship(g, tribe, b.owner)?.infrastructure;
+        return b.owner !== null && g.config.buildings[b.kind].sharedAccess === 'sacred' && !!COTE.relationship(g, tribe, b.owner)?.infrastructure && (!g.config.continuous || !COTE.legalCities(g, tribe).length && !COTE.legalCities(g, b.owner).length);
     }
     COTE.sacredVisitAllowed = sacredVisitAllowed;
     function ancestralBenefits(g, tribe, b) {
@@ -6180,7 +6292,7 @@ var COTE;
     }
     COTE.resourceInventory = resourceInventory;
     function resourceTransfer(g, proposal) {
-        const channel = g.campaign.ended ? null : COTE.diplomaticChannel(g, proposal.from, proposal.to);
+        const channel = g.campaign.ended ? null : COTE.directDiplomaticChannel(g, proposal.from, proposal.to);
         const relation = COTE.relationship(g, proposal.from, proposal.to);
         if (!channel || !relation || relation.hostile)
             return null;
@@ -6229,7 +6341,7 @@ var COTE;
     }
     COTE.proposeResources = proposeResources;
     function cooperationChannel(g, from, to) {
-        const r = COTE.relationship(g, from, to), channel = COTE.diplomaticChannel(g, from, to);
+        const r = COTE.relationship(g, from, to), channel = COTE.directDiplomaticChannel(g, from, to);
         return !g.campaign.ended && channel && r && !r.hostile && (g.tribes[from].cultureId === g.tribes[to].cultureId || COTE.lineageOf(g.tribes[from]) !== COTE.lineageOf(g.tribes[to]) && !!r.infrastructure)
             && COTE.politicalOpinion(g, r, to) >= COTE.cooperationRules(g).minimumOpinion ? channel : null;
     }
@@ -6502,7 +6614,7 @@ var COTE;
             { label: 'Initiator has Tribal Organisation', ok: !!a && (a.research.completed.includes('organisation') || !COTE.canResearch(a) && g.cultureGroups[a.cultureId].cultural.traditions.length > 0) },
             { label: `Recipient opinion is +100 (${r ? COTE.politicalOpinion(g, r, to) : 'no contact'})`, ok: !!r && COTE.politicalOpinion(g, r, to) === 100 },
             { label: 'No hostility between the two entities', ok: !!r && !r.hostile },
-            { label: `Within diplomatic range of ${g.config.diplomacy.range} hexes`, ok: !!COTE.diplomaticChannel(g, from, to) }
+            { label: `Within diplomatic range of ${g.config.diplomacy.range} hexes`, ok: !!COTE.directDiplomaticChannel(g, from, to) }
         ];
         return result;
     }
@@ -6869,6 +6981,12 @@ var COTE;
         for (const other of g.units)
             if (other.tribeId !== t.tribeId && other.population > 0 && seen.has(other.tile))
                 COTE.observeContact(g, t, other);
+        if (g.config.continuous && COTE.sovereignty(g) && !t.settlement)
+            for (const id of radius(t.tile, g.config.diplomacy.range, g.config.width, g.config.height)) {
+                const city = COTE.claimedCity(g, id);
+                if (city && city.tribeId !== t.tribeId && !COTE.relationship(g, t.tribeId, city.tribeId))
+                    COTE.encounter(g, t.tribeId, city.tribeId);
+            }
         const known = new Set(t.known);
         for (const id of visible)
             known.add(id);
@@ -8697,6 +8815,8 @@ var COTE;
         for (const [index, p] of g.proposals.entries()) {
             if (!g.tribes[p.to]?.controlled || p.expires <= g.turn || !COTE.tribePopulation(g, p.from) || !COTE.tribePopulation(g, p.to))
                 continue;
+            if (g.config.continuous && (p.kind === 'infrastructure' && (COTE.legalCities(g, p.from).length || COTE.legalCities(g, p.to).length) || p.kind !== 'tributeDemand' && !COTE.diplomaticChannel(g, p.from, p.to)))
+                continue;
             const key = `proposal:${p.from}:${p.to}:${p.kind}`;
             if (seen.has(key))
                 continue;
@@ -9976,6 +10096,8 @@ var COTE;
             return;
         if (aiWarCommitmentBlock(g, t.id, p.goal) || COTE.foragerWarBlock(g, t.id, p.rival, p.goal))
             return;
+        if (g.proposals.some(q => q.kind === 'tributeDemand' && q.from === t.id && q.to === p.rival && q.expires > g.turn))
+            return;
         if (p.tile === undefined && p.goal !== 'independence')
             return;
         const distance = p.tile === undefined ? 0 : COTE.hexDistance(g.tiles[u.tile], g.tiles[p.tile]);
@@ -10850,6 +10972,7 @@ var COTE;
             && Object.entries(g.relations).every(([key, r]) => r && tribeId(r.a) && tribeId(r.b) && r.a < r.b && key === `${r.a}:${r.b}`
                 && range(r.ab, -100, 100) && range(r.ba, -100, 100) && typeof r.hostile === 'boolean' && typeof r.defense === 'boolean'
                 && (!r.opinionHistory || Object.entries(r.opinionHistory).every(([direction, rows]) => ['ab', 'ba'].includes(direction) && Array.isArray(rows) && rows.every(row => typeof row.label === 'string' && Number.isFinite(row.value) && (row.expires === undefined || integer(row.expires)))))
+                && (!r.embassies || typeof r.embassies === 'object' && !Array.isArray(r.embassies) && Object.entries(r.embassies).every(([id, turn]) => [r.a, r.b].includes(+id) && integer(turn, 1, g.turn)))
                 && (!r.infrastructure || !r.hostile && integer(r.infrastructure.since, 1, g.turn) && COTE.tribePopulation(g, r.a) > 0 && COTE.tribePopulation(g, r.b) > 0)
                 && integer(r.napUntil) && validContact(r.aSawB) && validContact(r.bSawA) && (!r.hostile || !r.defense && r.napUntil === 0))
             && Array.isArray(g.proposals) && g.proposals.every(p => p && tribeId(p.from) && tribeId(p.to) && p.from !== p.to
@@ -14359,13 +14482,41 @@ var COTE;
                 dialog.showModal();
             }
         }
-        function showTrade() { const dialog = $('trade-dialog'), id = game.playerTribeId, partners = Object.values(game.tribes).filter(t => t.id !== id && COTE.relationship(game, id, t.id)); $('trade-content').replaceChildren(commerceDesk(id, partners, true)); if (!dialog.open)
+        function showTrade() { const dialog = $('trade-dialog'), id = game.playerTribeId; COTE.discoverDiplomaticContacts(game, id); const partners = Object.values(game.tribes).filter(t => t.id !== id && (game.config.continuous ? COTE.diplomaticChannel(game, id, t.id) : COTE.relationship(game, id, t.id))); $('trade-content').replaceChildren(commerceDesk(id, partners, true)); if (!dialog.open)
             dialog.showModal(); }
         $('trade-button').onclick = showTrade;
+        function openWarDeclaration(from, to) {
+            const modal = document.createElement('dialog');
+            modal.setAttribute('aria-label', 'Declare war');
+            const heading = document.createElement('h2');
+            heading.textContent = 'Declare war on ' + game.tribes[to].name;
+            const goal = document.createElement('select');
+            goal.setAttribute('aria-label', 'War objective');
+            for (const k of COTE.warGoals)
+                goal.add(new Option(k[0].toUpperCase() + k.slice(1), k));
+            const note = line('Choose your war objective. Declaring war breaks existing agreements and opens hostilities.');
+            const status = line(''), confirm = document.createElement('button'), cancel = document.createElement('button');
+            confirm.textContent = 'Confirm declaration';
+            cancel.textContent = 'Cancel';
+            confirm.onclick = () => { if (!COTE.diplomaticChannel(game, from, to)) {
+                status.textContent = COTE.outOfRangeMessage(game);
+                return;
+            } const actor = active(), tile = actor && COTE.visibility(game, actor).includes(view.selected) ? view.selected : null; if (!COTE.beginWar(game, from, to, goal.value, tile)) {
+                status.textContent = 'War declaration unavailable. Check truces and existing wars.';
+                return;
+            } modal.close(); refresh(); showWars(); };
+            cancel.onclick = () => modal.close();
+            modal.addEventListener('close', () => modal.remove(), { once: true });
+            modal.append(heading, note, goal, status, confirm, cancel);
+            document.body.append(modal);
+            modal.showModal();
+        }
         function showDiplomacy(t, decisions) {
             const body = $('diplomacy-content');
             const ourId = t?.tribeId ?? game.playerTribeId;
-            const partners = Object.values(game.tribes).filter(other => other.id !== ourId && COTE.relationship(game, ourId, other.id));
+            COTE.discoverDiplomaticContacts(game, ourId);
+            const settled = COTE.legalCities(game, ourId).length > 0;
+            const partners = Object.values(game.tribes).filter(other => other.id !== ourId && COTE.diplomaticChannel(game, ourId, other.id));
             $('diplomacy-count').textContent = partners.length ? String(partners.length) : '';
             if (panel !== 'diplomacy')
                 return;
@@ -14412,7 +14563,7 @@ var COTE;
                     }
             }
             if (!partners.length) {
-                body.append(line('No tribes encountered yet.'));
+                body.append(line('No nations currently within diplomatic contact. Approach a unit or border, establish an embassy, or connect a trade route.'));
                 return;
             }
             for (const other of partners) {
@@ -14429,13 +14580,18 @@ var COTE;
                 COTE.drawEmblem(icon.getContext('2d'), 12, 12, 10, other);
                 header.append(icon, title);
                 card.append(header);
-                if (alive && channel && (COTE.commerceOf(game.tribes[ourId]).available.luxury ?? 0) > 0) {
+                const quote = line('“' + COTE.diplomaticQuote(game, r, ourId) + '”');
+                quote.style.fontStyle = 'italic';
+                card.append(quote);
+                if (channel)
+                    card.append(line('Contact · ' + ({ proximity: 'Nearby units', border: 'Border contact', embassy: 'Embassy', trade: 'Active trade route' }[channel.kind])));
+                if (alive && channel?.kind === 'proximity' && (COTE.commerceOf(game.tribes[ourId]).available.luxury ?? 0) > 0) {
                     const gift = document.createElement('button');
                     gift.textContent = 'Give 1 Luxury Good';
                     gift.onclick = () => { COTE.giftLuxury(game, ourId, other.id); refresh(); };
                     card.append(gift);
                 }
-                if (alive && sighting && COTE.sovereignty(game)) {
+                if (alive && channel && COTE.sovereignty(game) && COTE.legalCities(game, other.id).length) {
                     const access = document.createElement('details'), heading = document.createElement('summary');
                     heading.textContent = 'Border access';
                     access.append(heading);
@@ -14453,7 +14609,7 @@ var COTE;
                 const status = !alive ? (game.reunions?.[other.id] ? 'Reunited' : 'Extinct') : r.hostile ? 'Hostile rivalry' : 'Peaceful relations';
                 if (sighting && other.strategy && t && COTE.visibility(game, t).includes(sighting.tile) && sighting.turn === game.turn)
                     card.append(line('Reported focus · ' + ({ war: 'military preparation', growth: 'population growth', settlement: 'agricultural settlement', pastoral: 'herding', religion: 'religious development', research: 'research', obsidian: 'Obsidian supply', horses: 'Horse supply', commerce: 'trade', defence: 'national defence', independence: 'independence' }[other.strategy.kind] ?? 'unknown')));
-                const agreements = [r.infrastructure ? `${COTE.infrastructureLabel} · since turn ${r.infrastructure.since}` : '', r.defense ? 'Defensive pact' : '', COTE.nonAggression(game, r) ? `Non-aggression · ${r.napUntil - game.turn} turns left` : ''].filter(Boolean);
+                const agreements = [!settled && r.infrastructure ? `${COTE.infrastructureLabel} · since turn ${r.infrastructure.since}` : '', r.defense ? 'Defensive pact' : '', COTE.nonAggression(game, r) ? `Non-aggression · ${r.napUntil - game.turn} turns left` : ''].filter(Boolean);
                 const incoming = document.createElement('span'), outgoing = document.createElement('span');
                 const visiblePartner = !!channel && !!t && COTE.visibility(game, t).includes(channel.to.tile);
                 for (const [direction, element] of [[other.id, incoming], [ourId, outgoing]]) {
@@ -14496,15 +14652,19 @@ var COTE;
                 };
                 if (COTE.formalWar(game, ourId, other.id))
                     actions.append(button('View war', showWars, false, false));
-                else if (COTE.economy(game) && alive) {
-                    const goal = document.createElement('select');
-                    goal.setAttribute('aria-label', 'War objective against ' + other.name);
-                    for (const k of COTE.warGoals)
-                        goal.add(new Option(k, k));
-                    actions.append(goal, button('Declare formal war', () => { const actor = active(), tile = actor && COTE.visibility(game, actor).includes(view.selected) ? view.selected : null; const ok = COTE.beginWar(game, ourId, other.id, goal.value, tile); refresh(); if (ok)
-                        showWars();
-                    else
-                        $('diplomacy-status').textContent = 'War declaration unavailable.'; }, false, false));
+                else if (COTE.economy(game) && alive)
+                    actions.append(button('Declare war', () => openWarDeclaration(ourId, other.id), (game.formalTruces?.[COTE.pairID(ourId, other.id)] ?? 0) > game.turn));
+                if (COTE.legalCities(game, other.id).length) {
+                    const established = r.embassies?.[ourId] !== undefined;
+                    card.append(line(established ? 'Our embassy established · Turn ' + r.embassies[ourId] : r.embassies?.[other.id] !== undefined ? 'Their embassy provides contact.' : 'Embassy · not established'));
+                    if (!established) {
+                        const reason = COTE.embassyBlock(game, ourId, other.id);
+                        const create = button('Establish embassy', () => { const ok = COTE.establishEmbassy(game, ourId, other.id); refresh(); $('diplomacy-status').textContent = ok ? 'Embassy established.' : COTE.embassyBlock(game, ourId, other.id); }, !!reason);
+                        create.title = reason;
+                        actions.append(create);
+                        if (reason)
+                            card.append(line(reason));
+                    }
                 }
                 for (const kind of ['nap', 'peace']) {
                     if (COTE.formalWar(game, ourId, other.id))
@@ -14516,10 +14676,10 @@ var COTE;
                         refresh();
                     }, disabled));
                 }
-                const requirements = COTE.infrastructureRequirements(game, ourId, other.id);
                 const accessPending = game.proposals.some(p => p.kind === 'infrastructure' &&
                     (p.from === ourId && p.to === other.id || p.from === other.id && p.to === ourId));
-                if (alive && t) {
+                if (alive && t && !settled && !COTE.legalCities(game, other.id).length) {
+                    const requirements = COTE.infrastructureRequirements(game, ourId, other.id);
                     card.append(line(`${COTE.infrastructureLabel} · ${r.infrastructure ? 'Active and reciprocal' : accessPending ? 'Proposal pending' : 'Inactive'}`), line(`Local use: ${COTE.coveredInfrastructure(game) || 'no configured building types'}. Included sacred sites permit visits. Ancestral and faith eligibility still apply. Private stores and remote production remain with the owner.`));
                     if (r.infrastructure) {
                         actions.append(button('Cancel Shared Infrastructure Access', () => {
@@ -14537,7 +14697,8 @@ var COTE;
                         }, accessPending || reason.length > 0));
                     }
                 }
-                actions.append(button('Share Resources', () => openSharing(ourId, other.id), r.hostile));
+                if (channel?.kind === 'proximity')
+                    actions.append(button('Share Resources', () => openSharing(ourId, other.id), r.hostile));
                 if (channel) {
                     const option = (label, entries) => {
                         const select = document.createElement('select');
@@ -14547,7 +14708,7 @@ var COTE;
                         return select;
                     };
                     const report = (ok, success) => { $('diplomacy-status').textContent = ok ? success : 'Unavailable or declined. Check relations, reserves and capacity.'; refresh(); };
-                    if (other.cultureId === game.tribes[ourId]?.cultureId) {
+                    if (other.cultureId === game.tribes[ourId]?.cultureId && channel.kind === 'proximity') {
                         const willing = !!COTE.cooperationChannel(game, ourId, other.id);
                         const requirements = COTE.unificationRequirements(game, ourId, other.id);
                         card.append(line('Unification transfers political control while both bands remain in place. Recipient acceptance is required.'), ...requirements.map(rule => line((rule.ok ? '✓ ' : '○ ') + rule.label)));
@@ -14695,7 +14856,7 @@ var COTE;
                 b.querySelector('sup').hidden = !(b.dataset.panel === 'technology' && !polity?.research.active
                     || b.dataset.panel === 'culture' && !!polity && cult.cultural.head === polity.id && COTE.traditionIds.some(id => !COTE.traditionBlock(game, cult, id))
                     || b.dataset.panel === 'religion' && !!polity && COTE.doctrineIds.some(id => !COTE.doctrineBlock(game, polity, id))
-                    || b.dataset.panel === 'diplomacy' && (game.proposals.some(p => p.to === game.playerTribeId) || Object.values(game.relations).some(r => r.hostile && (r.a === game.playerTribeId || r.b === game.playerTribeId)))
+                    || b.dataset.panel === 'diplomacy' && (game.proposals.some(p => p.to === game.playerTribeId && (!game.config.continuous || p.kind === 'tributeDemand' || !!COTE.diplomaticChannel(game, p.from, p.to))) || Object.values(game.relations).some(r => r.hostile && (r.a === game.playerTribeId || r.b === game.playerTribeId) && !!COTE.diplomaticChannel(game, r.a, r.b)))
                     || b.dataset.panel === 'victory' && game.campaign.completed.length > 0);
             if (panel === 'mini-map')
                 drawMini();
@@ -16421,7 +16582,7 @@ var COTE;
                 const tile = game.explored[id] ? game.tiles[id] : undefined;
                 const structure = live ? game.buildings[id] : undefined, band = active();
                 const animal = live ? game.animals?.find(a => a.tile === id) : undefined;
-                canvas.title = animal ? `${COTE.wildlifeKinds[animal.kind].name} · ${COTE.wildlifeKinds[animal.kind].behavior}` : unit && live ? `${COTE.unitLabel(game, unit)} · ${unit.settlement ? COTE.settlementStage(unit.population) : COTE.isMilitary(unit) ? unit.kind : 'Hunter-gatherer band'} · ${num(unit.population)} people`
+                canvas.title = animal ? `${COTE.wildlifeKinds[animal.kind].name} · ${COTE.wildlifeKinds[animal.kind].behavior}` : unit && live ? `${COTE.unitLabel(game, unit)} · ${unit.settlement ? COTE.settlementStage(unit.population) : COTE.isMilitary(unit) ? COTE.militaryName(unit.kind) : unit.kind === 'pastoralBand' ? 'Pastoral nomad band' : 'Hunter-gatherer band'} · ${num(unit.population)} people`
                     : tile ? `${structure && band ? COTE.infrastructureStatus(game, band.tribeId, structure) + ' · ' : ''}${COTE.terrainProductionText(game, tile, live)}` : '';
                 return;
             }
