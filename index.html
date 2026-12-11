@@ -15,7 +15,89 @@
 .identity-row{display:flex;gap:4px;align-items:baseline}.name-edit{background:none;padding:1px 4px;font-size:11px;color:var(--gold)}.cairn-icon{vertical-align:middle;margin-right:5px;width:22px;height:22px;cursor:inherit}#full-technology{margin:4px 0 8px;font-size:11px}#inventory-stock section{border-top:1px solid var(--line);padding:7px 0}#inventory-stock p{margin:2px 0}#open-inventory{font-size:12px}#share-form label{display:block;margin-top:7px}#audio-dialog{width:min(460px,92vw)}#new-dialog footer{flex-wrap:wrap}.audio-mixer{display:grid;gap:7px}.audio-mixer output{float:right;color:var(--gold)}.audio-mixer input[type=range]{width:100%;accent-color:var(--gold);margin:0 0 8px}.audio-mixer input[type=checkbox]{accent-color:var(--gold)}
 #legend-banner{position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;border-color:#ddba7a;background:#382b22;color:#fff2d1}#legends-content section,#resources-content details{padding:8px 0;border-top:1px solid #665844}#settlement-tools{max-height:36vh;overflow:auto}#settlement-tools details>div{margin:6px 0}#collection-toast{pointer-events:none;position:absolute;z-index:6;top:55px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#27342b;color:#f5e8cb;border:1px solid #b6a56d;border-radius:5px;max-width:80%}#war-indicator{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);z-index:3;border-color:#9d534a}#war-indicator span{display:inline-block;border:2px solid #c66c5a;border-radius:50%;padding:1px .35em;margin:0 2px}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#settings-dialog{width:min(420px,92vw)}.battle-result{margin:10px 0 16px}.battle-result h3{text-align:center;margin:8px 0 14px;font-size:1.15rem}.battle-won{color:#b6d58d}.battle-lost{color:#f0a48e}.battle-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.battle-side{border:1px solid #6c6151;background:#263330;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}.battle-side.battle-winner{border-color:#c7ad72}.battle-side strong{overflow-wrap:anywhere}.battle-side p{font-size:.85rem;margin:0}.battle-side small{text-transform:uppercase;letter-spacing:.06em;color:#d2c3a0}.battle-portrait{display:block;width:min(100%,150px);height:auto;background:#1c2927;border-radius:5px}.battle-meter{height:9px;width:100%;background:#9c5145;border-radius:4px;overflow:hidden}.battle-meter span{display:block;height:100%;background:#95b77c}.battle-loss{color:#ecae9f}.battle-reward{text-align:center;padding:10px;color:#e6c58e}.battle-side .report-metrics{white-space:normal}
 #city-dialog:has(.city-summary){width:min(690px,calc(100vw - 24px));max-width:calc(100vw - 24px)}.city-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.city-stat{background:#1b2b2c;border:1px solid #53635b;border-radius:8px;padding:12px;min-width:0}.city-stat .stat-label{font-size:12px;color:var(--muted);letter-spacing:.03em}.city-stat strong{display:block;font-size:clamp(18px,3vw,27px);line-height:1.3;margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.city-stat small{display:block;color:var(--muted);line-height:1.4}.city-stat .meter{height:8px;background:#38474a;border-radius:4px;overflow:hidden;margin:9px 0}.city-stat .meter span{height:100%;display:block;background:#9aba83}.city-stat.alert .meter span{background:#d78d70}.city-stat.alert strong{color:#efaa90}.city-stat.good strong{color:#b6d79d}.city-extra{padding:9px;border-top:1px solid var(--line)}.city-extra summary{cursor:pointer;color:var(--gold)}.remove-improvement{border-color:#b78d73;color:#f2c8ae;white-space:normal}.tile-management{display:grid;gap:5px;padding:8px;border:1px solid var(--line);border-radius:5px}.tile-management p{margin:0;font-size:12px}.city-stat .meter[aria-label]{min-width:0}@media(max-width:520px){.city-summary{grid-template-columns:1fr}.city-stat strong{font-size:23px}.city-stat{padding:10px}}
-</style></head><body><header><div><div class="brand">Children of the Earth</div><div class="sub">Dawn of Humanity · Prototype 0.3.31</div></div><nav class="navigation" aria-label="Management"><button data-panel="technology" title="Technology" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⚒</span>Technology<sup hidden aria-hidden="true">•</sup></button><button data-panel="culture" title="Culture" aria-controls="management" aria-expanded="false"><span aria-hidden="true">◇</span>Culture<sup hidden aria-hidden="true">•</sup></button><button data-panel="religion" title="Religion" aria-controls="management" aria-expanded="false"><span aria-hidden="true">☼</span>Religion<sup hidden aria-hidden="true">•</sup></button><button data-panel="mini-map" title="Mini-map" aria-controls="management" aria-expanded="false"><span aria-hidden="true">▧</span>Mini-map<sup hidden aria-hidden="true">•</sup></button><button data-panel="diplomacy" title="Diplomacy" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⇄</span>Diplomacy<sup hidden aria-hidden="true">•</sup></button><button data-panel="victory" title="Victory" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⚑</span>Victory<sup hidden aria-hidden="true">•</sup></button><button id="settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span> Settings</button></nav><div class="head-actions"><input type="file" accept="application/json,.json" id="import-file" hidden></div></header><main class="layout no-info"><aside id="info-side" class="sidebar" hidden><div class="info-scroll"><h2>Nation Information</h2><div class="topbar"><span class="era" id="current-era">Nomadic Hunter-Gatherer</span><span>World population <b id="world-pop">150</b></span><span>Tribes <b id="total-clans">3</b></span><span class="nowrap" id="last"></span></div><div class="selected-unit"><canvas id="tribe-emblem" width="42" height="42" role="img" aria-label="Tribe emblem"></canvas><div><div class="identity-row"><h2 id="tribe-name"></h2><button class="name-edit" id="edit-tribe" aria-label="Rename tribe" title="Rename tribe">✎</button></div><div class="identity-row"><p class="muted" id="culture-name"></p><button class="name-edit" id="edit-culture" aria-label="Rename culture" title="Rename culture">✎</button></div><div id="band-controls"><button id="cycle-band">Next band</button> <button id="rename-band">Rename band</button></div><p class="muted" id="unit-name"></p><p class="muted" id="unit-combat" hidden></p></div></div><section class="population-panel" aria-label="Population"><div class="population-heading"><strong id="pop">50</strong><div><h3>Nation population</h3><small><span id="selected-population-label">Selected band population</span> <b id="tribe-pop">50</b></small><span id="population-delta" class="muted"></span></div></div><label id="division-target" for="division-progress"></label><progress id="division-progress" value="50" max="150"></progress><p id="division-estimate" class="muted"></p><p id="population-causes" class="muted"></p><div class="population-history" id="population-history" role="img"></div></section><div class="stats"><div class="stat"><strong id="food">50</strong><label>Food reserves / capacity</label></div><button id="open-inventory" type="button">Resource Inventory</button><div class="stat" id="religious-stat" hidden><strong id="religious-points"></strong><label>Religious Points</label></div><div class="stat"><strong id="science-output"></strong><label>Research per turn</label></div><div class="stat"><strong id="moves">2 / 2</strong><label>Movement</label></div><div class="stat"><strong id="legacy">0</strong><label>Available Culture Points</label></div><div class="stat"><strong id="tribe-points">0</strong><label>Political points</label></div><div class="stat"><strong id="clans">0</strong><label>Independent related tribes</label></div><div class="stat"><strong id="culture-pop">50</strong><label>Worldwide cultural population</label></div></div><details><summary>Local modifiers</summary><p class="muted" id="modifier-breakdown"></p></details></div></aside><section class="maparea"><div id="collection-toast" role="status" hidden></div><button id="legend-banner" type="button" hidden></button><button id="war-indicator" type="button" hidden title="Open active wars"></button><canvas id="map" aria-label="Interactive hexagonal terrain map"></canvas><section id="management" class="management" hidden aria-labelledby="panel-title"><div class="management-heading"><h2 id="panel-title"></h2><button id="close-management" title="Close panel">✕</button></div><section id="panel-technology" hidden><section class="section research" aria-label="Research"><details open><summary>Research tree</summary><p id="research-points" class="muted"></p><button id="full-technology" type="button" aria-pressed="false" aria-controls="research-tree">Full Technology Tree</button><p class="muted" id="no-research" hidden>No technologies currently available.</p><div id="research-tree"></div><details><summary>Building catalogue</summary><div id="building-catalogue"></div></details></details></section></section><section id="panel-culture" hidden><div id="culture-management"></div></section><section id="panel-religion" hidden><div id="religion-management"><p class="muted">Sacred sites are needed for religious development.</p></div></section><section id="panel-mini-map" hidden><select id="mini-mode" aria-label="Mini-map mode"><option value="terrain">Terrain</option><option value="political">Political</option><option value="culture">Cultural</option><option value="resource">Resources</option></select><canvas id="mini-map" width="420" height="280" aria-label="World mini-map"></canvas></section><section id="panel-diplomacy" hidden><section class="section"><details id="diplomacy-panel" open><summary>Diplomacy <span id="diplomacy-count"></span></summary><div id="diplomacy-content"></div><p id="diplomacy-status" class="muted" aria-live="polite"></p></details></section></section><section id="panel-victory" hidden><section class="section"><details open><summary>Culture rankings</summary><div id="live-culture-rankings"></div></details></section><section class="section achievements" aria-labelledby="achievements-title"><div class="section-heading"><h3 id="achievements-title">Achievements</h3><span id="achievement-count"></span></div><ol id="achievement-list"></ol></section><div id="live-political"></div><div id="victory-info"></div></section></section><div class="maptools"><button data-toggle="info-side" aria-controls="info-side" aria-expanded="false" aria-label="Nation information" title="Nation information">☰</button><button data-toggle="report-side" aria-controls="report-side" aria-expanded="true" title="Toggle turn reports">▤ Reports</button><button id="national-resources" type="button">Resources</button><span id="gold-hud" class="nowrap" title="Gold balance">Gold 0</span><button id="legend-missions" type="button">Missions</button><button id="trade-button" type="button" hidden>Trade</button><button id="unit-list-button" type="button" title="List your units and settlements">Units &amp; cities</button><button id="center" title="Center on your unit">Center unit</button><button id="zoom-out" title="Zoom out">−</button><button id="zoom-in" title="Zoom in">+</button><select id="map-mode" aria-label="Map mode"><option value="terrain">Terrain map</option><option value="culture">Culture and religion</option><option value="economic">Economy and trade</option><option value="resources">Resources</option><option value="military">Military</option><option value="political">Political map</option></select></div><section class="section orders" id="unit-orders" hidden aria-label="Unit orders"><h3 id="command-band">Unit orders</h3><select id="unit-select" aria-label="Controlled unit" hidden></select><button id="explore-wonder" type="button" hidden>Explore wonder</button><div id="order-state" class="order-state" aria-live="polite"></div><div class="order-actions"><button id="move" type="button">Move</button><button id="explore" type="button">Auto Explore</button><button id="stay" type="button">Stay</button><button id="guard" type="button">Guard</button><button id="repair-orders" type="button" hidden>Repair</button><button id="construct" hidden>Construct</button><button id="attack-selected" class="full" hidden>Attack rival</button><button id="hunt-selected" class="full" hidden>Hunt wildlife</button></div><label id="move-options" for="move-destination" hidden>Destination<select id="move-destination"></select></label><p id="order-notice" class="order-notice" aria-live="polite"></p><button id="cancel-order" class="cancel-order">Cancel order</button><p class="forecast" id="forecast"></p><details id="national-overview"><summary>National overview</summary><div id="national-breakdown"></div></details><section id="settlement-tools" aria-label="Stone Age management"></section></section><div class="mapfooter"><div class="turn-dock" aria-label="Turn controls"><span>Turn <b id="turn">1 / 350</b> <progress id="era-progress" value="0" max="350" aria-label="Campaign progress"></progress></span><button id="end-turn" class="primary" aria-describedby="turn-blockers" disabled>End turn</button><button id="continue-turn" type="button">Continue</button><button id="stop-turn" type="button" hidden>Stop</button><button id="era-summary" class="full" hidden>Era summary</button><p id="turn-blockers" class="turn-blockers" aria-live="polite"></p><p class="statusline" id="status" aria-live="polite"></p></div><div class="mapnote">Drag to pan · Scroll to zoom · Left-click a band to select · Right-click to move or attack</div></div></section><aside id="report-side" class="sidebar right"><section id="decision-box" class="section" aria-labelledby="decision-title" hidden><h3 id="decision-title"><span aria-hidden="true">◆</span> Decisions required <output id="decision-count"></output></h3><ul id="decision-list"></ul></section><section class="section"><details id="turn-report" open><summary id="report-title">Turn report</summary><label for="report-history">Report turn</label> <select id="report-history"></select><div id="report-content"></div></details></section><details class="section" id="selected-hex"><summary>Selected hex</summary><p class="kicker">Selected hex</p><h2 id="tile-title">Unexplored land</h2><p class="muted" id="coords"></p><div class="detail"><span>Renewable food</span><b id="tile-food"></b></div><div class="detail"><span>Food deposit</span><b id="tile-deposit"></b></div><p id="deposit-estimate" class="muted"></p><p class="resource" id="tile-resources"></p><p class="muted" id="tile-detail"></p><div id="building-actions"></div><p id="tile-building"></p><p id="tile-improvement-benefit" class="resource" aria-live="polite"></p><p id="tile-wonder"></p><p id="tile-wildlife"></p><div class="section"><h3>Visible band</h3><p class="resource" id="occupant"></p><div id="culture-legend" class="legend"></div></div></details><div class="section"><p class="kicker">Chronicle</p><div class="events" id="event-log" aria-live="polite"></div></div><div class="section"><p class="kicker">World seed</p><p id="seed-label" class="muted" style="overflow-wrap:anywhere"></p><p class="muted" style="margin-top:9px">Food sites stay in place and recover when unused. Faded icons mark depleted sites or remembered sightings.</p></div></aside></main><dialog id="city-outcome" aria-labelledby="city-outcome-title"><h2 id="city-outcome-title">Settlement captured</h2><p id="city-outcome-text"></p><div id="city-outcome-actions"></div></dialog><dialog id="settings-dialog" aria-labelledby="settings-heading"><h2 id="settings-heading">Settings</h2><label><input id="tutorial-toggle" type="checkbox" checked> First-time Adviser tutorials</label><button id="tutorial-reset" type="button">Reset tutorials</button><div class="settings-grid"><button id="new-game">New game</button><button id="open-adviser" title="Contextual Tribal Adviser">⌁ Adviser</button><button id="audio-settings" type="button" title="Audio Settings">♫ Audio</button><button id="game-guide">Game Guide</button><button id="save">Save</button><button id="load">Load</button><button id="export">Export save</button><button id="import">Import save</button></div><p id="settings-feedback" role="status"></p><footer><button id="close-settings">Close</button></footer></dialog><dialog id="adviser-dialog" aria-labelledby="adviser-title"><h2 id="adviser-title">⌁ Tribal Adviser</h2><label><input id="adviser-notify" type="checkbox"> Highlight urgent advice</label><div id="adviser-history" aria-label="Tutorial history"></div><div id="adviser-list"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="border-dialog" aria-labelledby="border-title"><h2 id="border-title">Closed national border</h2><p id="border-description"></p><label>Access <select id="border-kind"><option value="open">Open borders</option><option value="commercial">Commercial access</option><option value="military">Military access</option></select></label><button id="border-request">Request access</button><label>War objective <select id="border-objective"><option value="conquest">Conquest</option><option value="resources">Strategic resources</option><option value="trade">Trade control</option><option value="retaliation">Retaliation</option></select></label><button id="border-war">Declare war</button><form method="dialog"><button>Cancel movement</button></form></dialog><dialog id="dawn-dialog" aria-labelledby="dawn-title"><div id="dawn-illustration" aria-hidden="true" style="height:90px;background:radial-gradient(circle at 50% 85%,#fde4a6 0%,#b36e45 24%,#26364c 66%);border-radius:6px"></div><h2 id="dawn-title">The Dawn of Civilisation</h2><p id="dawn-story">For countless generations, humanity followed the seasons. Now the first permanent homes stand beside the sacred stones. Fields and cities may rise where once there was wilderness. A new chapter awaits.</p><p id="dawn-founder"></p><div id="dawn-results"></div><button id="dawn-next">Review Hunter-Gatherer results</button></dialog><dialog id="important-dialog" aria-labelledby="important-title"><h2 id="important-title"></h2><div id="important-content"></div><div id="important-choices"></div><p id="important-error" role="alert"></p><footer><button id="close-important" type="button">Dismiss</button></footer></dialog><dialog id="audio-dialog" aria-labelledby="audio-heading"><h2 id="audio-heading">Audio Settings</h2><div class="audio-mixer"><label for="audio-master">Master volume <output id="audio-value-master"></output></label><input type="range" min="0" max="100" step="1" id="audio-master"><label for="audio-music">Music volume <output id="audio-value-music"></output></label><input type="range" min="0" max="100" step="1" id="audio-music"><label for="audio-ambience">Environmental ambience volume <output id="audio-value-ambience"></output></label><input type="range" min="0" max="100" step="1" id="audio-ambience"><label for="audio-effects">Sound effects volume <output id="audio-value-effects"></output></label><input type="range" min="0" max="100" step="1" id="audio-effects"><label><input type="checkbox" id="audio-muted"> Mute all audio</label><label><input type="checkbox" id="audio-dynamicCombat"> Dynamic combat music</label></div><p class="muted" id="audio-status" role="status"></p><footer><button id="close-audio" type="button">Close audio settings</button></footer></dialog><dialog id="guide-dialog" aria-labelledby="guide-heading"><h2 id="guide-heading">Children of the Earth Game Guide</h2><p><strong>Legends.</strong> Optional missions track Grey Wolf hunts, exploration, independent descendants, and great monuments. The Resources button shows national stores and the last resolved turn’s flows.</p><p><strong>Starting era.</strong> Dawn of Humanity starts on turn 1. Dawn of Civilisation simulates the world under AI control and hands you the first permanent settlement on its founding turn. A world can finish without discovering agriculture.</p><p><strong>Turn controls.</strong> End Turn advances once. Continue repeats that action until an important change. Press Stop or Escape to cancel.</p><p><strong>Band movement.</strong> Select the band, then right-click to travel. Moving onto a productive deposit collects Food immediately. Stay gathers ordinary terrain food and consumes rations. Rotate between deposits to let them recover.</p><p><strong>Events.</strong> Read each choice’s cost and effect. Review Later leaves the decision in Reports and prevents End Turn until resolved.</p><p><strong>Wonders.</strong> Look for violet-framed miniature landmarks on explored terrain. Move onto or next to a wonder’s accessible hex and choose an exploration reward once per culture.</p><p><strong>Materials.</strong> Ordinary forest and jungle yield Timber. Hills and other rocky ground yield Stone. Rich Timber adds a renewable bonus, and illustrated stone, flint, and obsidian deposits add extra Stone. Inspect a hex for its exact rates.</p><p><strong>Succession.</strong> If your tribe loses its last band, choose a surviving same-culture tribe to continue its legacy on the current turn.</p><p><strong>Progression.</strong> Research, traditions and faith depend on your discoveries, circumstances and actions. Related tribes teach each other at shared sacred sites.</p><p><strong>Buildings.</strong> After defeating a site’s defences, choose Capture, Sack or Leave. Sacking recovers only available stores and original materials, and harms relations. Inspect a damaged site to deliver repair supplies and pledge labour. Great monuments remain as landmarks at zero condition.</p><p><strong>Shared infrastructure.</strong> Friendly tribes can agree to use eligible camps and defences. Visitors receive local benefits. Owners keep remote output and private caches. Peaceful same-culture bands can use ancestral sacred sites without an agreement.</p><p><strong>Standing orders.</strong> Auto Explore follows known paths toward unexplored terrain. Guard remains on its hex and warns you about new visible threats. Resolve interrupted orders from Reports before continuing.</p><p><strong>Rival nations.</strong> Choose a map mode to inspect politics, trade, known resources, armies, or sacred sites. Open National overview in Nation Information for combined population and accounts. In the Stone Age, use Diplomacy to negotiate commerce or combine peace concessions within your war point budget.</p><fieldset><legend>Optional pop-ups</legend><label><input type="checkbox" id="notify-discovery"> Wonder discoveries</label><label><input type="checkbox" id="notify-milestone"> Milestones</label><label><input type="checkbox" id="notify-survival"> Survival and threats</label><label><input type="checkbox" id="notify-diplomacy"> Diplomatic proposals</label></fieldset><footer><button id="close-guide" type="button">Close guide</button></footer></dialog><dialog id="new-dialog" aria-labelledby="welcome-title"><h2 id="welcome-title">Welcome to Children of the Earth</h2><p id="founder-intro">Your tribe comes from the Garden of Eden.</p><p>Beyond its borders lies a vast and unexplored world, awaiting the first footsteps of humanity.</p><p>Guide your people through the wilderness. Explore, prosper, discover and survive. Build a cultural legacy that will endure long after your founding tribe has passed into history.</p><label for="starting-era">Starting Era</label><select id="starting-era"><option value="foragers">Dawn of Humanity — Hunter-Gatherer Era</option><option value="farmers">Dawn of Civilisation — Stone Age Farmers Era</option></select><p id="starting-era-description" class="muted"></p><details id="age-of-legends" open><summary>The Age of Legends</summary><p>The world is young, and humanity has scarcely left its first footprints upon the earth.</p><p>Great beasts roam the wilderness, ancient mysteries await discovery, and our ancestors will speak of this age for thousands of years. What stories shall they tell of us?</p><div id="welcome-legends"></div><p>Go forth, and give the world something to remember.</p></details><label for="seed">World seed</label><input id="seed" autocomplete="off"><label for="map-size">World size</label><select id="map-size"><option value="64x40">Small · 64 × 40</option><option value="112x72" selected>Medium · 112 × 72</option><option value="160x100">Large · 160 × 100</option></select><div id="founding-names"><label for="new-tribe">Founding tribe name</label><input id="new-tribe" maxlength="40"><label for="new-culture">Culture name</label><input id="new-culture" maxlength="40"></div><label><span id="modern-founders-label">Modern human tribes including yours</span> <input id="modern-founders" type="number" min="1" max="16" value="3"></label><label>Neanderthal tribes <input id="neanderthal-founders" type="number" min="0" max="20" value="4"></label><label><input type="checkbox" id="ice-bridges"> Allow temporary ice bridges across cold straits</label><label id="standalone-option"><input type="checkbox" id="standalone-foragers"> End after the Hunter-Gatherer Era</label><p id="new-name-error" role="alert"></p><footer><button id="cancel-new">Cancel</button><button id="intro-load">Load browser save</button><button id="intro-audio" type="button">Audio Settings</button><button id="intro-import">Import save</button><button id="create-new" class="primary">Begin Your Journey</button></footer></dialog><dialog id="legends-dialog" aria-labelledby="legends-title"><h2 id="legends-title">Missions</h2><div id="legends-content"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="unit-list-dialog"><h2>Units and settlements</h2><div id="unit-list-content" style="display:grid;gap:6px"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="war-dialog" aria-labelledby="war-title"><h2 id="war-title">Active wars</h2><p class="muted">Enemy strength is based on currently visible units. Positive war score favours your nation.</p><div id="war-content" style="display:grid;gap:8px"></div><p id="war-status" role="status"></p><form method="dialog"><button>Close</button></form></dialog><dialog id="trade-dialog"><h2>Trade</h2><p class="muted">Available stock is quoted by reachable commercial partners; agreements depend on funds, access and storage.</p><div id="trade-content"></div><p id="trade-status" role="status"></p><form method="dialog"><button>Close</button></form></dialog><dialog id="city-dialog"><h2 id="city-title">Settlement</h2><div id="city-content" style="display:grid;gap:8px"></div><form method="dialog"><button id="city-close">Close</button></form></dialog><dialog id="resources-dialog" aria-labelledby="resources-title"><h2 id="resources-title">National resources</h2><p class="muted">Stores are kept at their current locations. The flow figures describe the last resolved turn.</p><div id="resources-content"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="generation-dialog" aria-labelledby="generation-title"><h2 id="generation-title">Simulating the Hunter-Gatherer Era</h2><p id="generation-phase" role="status">Generating the world…</p><progress id="generation-progress" value="1" max="700" aria-label="Simulated turn"></progress><p id="generation-census"></p><footer><button id="cancel-generation" type="button">Cancel generation</button></footer></dialog><dialog id="history-intro" aria-labelledby="history-intro-title"><h2 id="history-intro-title">The world you inherit</h2><p id="history-intro-census"></p><div id="history-intro-nation"></div><details open><summary>Chronicle of your nation</summary><ol id="history-intro-timeline"></ol></details><p>Choose a government after the era scoreboard. Choose production for your settlement in its management panel. Your national borders govern foreign access and determine where you can improve land. See National overview for your resources and obligations.</p><form id="history-intro-form"><label for="inherited-nation">Political name</label><input id="inherited-nation" maxlength="40" required><label for="inherited-city">Settlement name</label><input id="inherited-city" maxlength="28" required><p id="history-intro-error" role="alert"></p><button class="primary">Witness the Dawn of Civilisation</button></form></dialog><dialog id="name-dialog" aria-labelledby="name-heading"><form id="name-form"><h2 id="name-heading"></h2><label for="identity-input">Name</label><input id="identity-input" maxlength="40" required><p id="name-error" role="alert"></p><footer><button type="button" id="cancel-name">Cancel</button><button type="submit" class="primary">Save name</button></footer></form></dialog><dialog id="inventory-dialog" aria-labelledby="inventory-heading"><h2 id="inventory-heading">Resource Inventory</h2><p class="muted">Projected per turn on this tile, before construction purchases, trades, or combat.</p><div id="inventory-stock"></div><footer><button id="inventory-close" type="button">Close</button></footer></dialog><dialog id="sharing-dialog" aria-labelledby="sharing-heading"><form id="share-form"><h2 id="sharing-heading">Share Resources</h2><label for="share-mode">Transfer direction</label><select id="share-mode"><option value="offer">Offer</option><option value="request">Request</option><option value="exchange">Exchange</option></select><label for="share-kind">Resource</label><select id="share-kind"></select><div id="wanted-row" hidden><label for="share-wanted">Request in exchange</label><select id="share-wanted"></select></div><label for="share-amount">Quantity</label><input type="number" id="share-amount" min="1" step="1" required><p id="share-preview" class="muted"></p><p id="share-result" role="status"></p><footer><button type="button" id="share-cancel">Cancel</button><button id="share-submit" type="submit" class="primary">Submit proposal</button></footer></form></dialog><dialog id="era-dialog" aria-labelledby="era-heading"><p class="kicker" id="era-turns"></p><h2 id="era-heading" tabindex="-1" autofocus>End of the Hunter-Gatherer Era</h2><dl id="era-stats"></dl><h3>Culture rankings</h3><div id="era-culture-rankings"></div><h3>Political rankings</h3><div id="era-political-rankings"></div><p id="era-tracking" class="muted"></p><footer><button id="historical-era" hidden>Hunter-Gatherer history</button><button id="close-era" class="primary">Review world</button></footer><button id="continue-farmers" type="button" hidden>Continue into Stone Age Farmers</button><button id="restart-from-summary" hidden>Start a new campaign</button></dialog><dialog id="construction-dialog"><h2>Construct on this tile</h2><div id="construction-options"></div><footer><button id="close-construction">Close</button></footer></dialog><dialog id="battle-dialog" aria-labelledby="battle-heading"><h2 id="battle-heading">Confirm attack</h2><p id="battle-details" class="battle-details"></p><footer><button id="cancel-attack">Cancel</button><button id="confirm-attack" class="danger">Attack now</button></footer></dialog><script id="game-script">"use strict";
+</style></head><body><header><div><div class="brand">Children of the Earth</div><div class="sub">Dawn of Humanity · Prototype 0.3.32</div></div><nav class="navigation" aria-label="Management"><button data-panel="technology" title="Technology" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⚒</span>Technology<sup hidden aria-hidden="true">•</sup></button><button data-panel="culture" title="Culture" aria-controls="management" aria-expanded="false"><span aria-hidden="true">◇</span>Culture<sup hidden aria-hidden="true">•</sup></button><button data-panel="religion" title="Religion" aria-controls="management" aria-expanded="false"><span aria-hidden="true">☼</span>Religion<sup hidden aria-hidden="true">•</sup></button><button data-panel="mini-map" title="Mini-map" aria-controls="management" aria-expanded="false"><span aria-hidden="true">▧</span>Mini-map<sup hidden aria-hidden="true">•</sup></button><button data-panel="diplomacy" title="Diplomacy" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⇄</span>Diplomacy<sup hidden aria-hidden="true">•</sup></button><button data-panel="victory" title="Victory" aria-controls="management" aria-expanded="false"><span aria-hidden="true">⚑</span>Victory<sup hidden aria-hidden="true">•</sup></button><button id="settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">⚙</span> Settings</button></nav><div class="head-actions"><input type="file" accept="application/json,.json" id="import-file" hidden></div></header><main class="layout no-info"><aside id="info-side" class="sidebar" hidden><div class="info-scroll"><h2>Nation Information</h2><div class="topbar"><span class="era" id="current-era">Nomadic Hunter-Gatherer</span><span>World population <b id="world-pop">150</b></span><span>Tribes <b id="total-clans">3</b></span><span class="nowrap" id="last"></span></div><div class="selected-unit"><canvas id="tribe-emblem" width="42" height="42" role="img" aria-label="Tribe emblem"></canvas><div><div class="identity-row"><h2 id="tribe-name"></h2><button class="name-edit" id="edit-tribe" aria-label="Rename tribe" title="Rename tribe">✎</button></div><div class="identity-row"><p class="muted" id="culture-name"></p><button class="name-edit" id="edit-culture" aria-label="Rename culture" title="Rename culture">✎</button></div><div id="band-controls"><button id="cycle-band">Next unit</button> <button id="rename-band">Rename unit</button></div><p class="muted" id="unit-name"></p><p class="muted" id="unit-combat" hidden></p></div></div><section class="population-panel" aria-label="Population"><div class="population-heading"><strong id="pop">50</strong><div><h3>Nation population</h3><small><span id="selected-population-label">Selected band population</span> <b id="tribe-pop">50</b></small><span id="population-delta" class="muted"></span></div></div><label id="division-target" for="division-progress"></label><progress id="division-progress" value="50" max="150"></progress><p id="division-estimate" class="muted"></p><p id="population-causes" class="muted"></p><div class="population-history" id="population-history" role="img"></div></section><div class="stats"><div class="stat"><strong id="food">50</strong><label>Food reserves / capacity</label></div><button id="open-inventory" type="button">Resource Inventory</button><div class="stat" id="religious-stat" hidden><strong id="religious-points"></strong><label>Religious Points</label></div><div class="stat"><strong id="science-output"></strong><label>Research per turn</label></div><div class="stat"><strong id="moves">2 / 2</strong><label>Movement</label></div><div class="stat"><strong id="legacy">0</strong><label>Available Culture Points</label></div><div class="stat"><strong id="tribe-points">0</strong><label>Political points</label></div><div class="stat"><strong id="clans">0</strong><label>Independent related tribes</label></div><div class="stat"><strong id="culture-pop">50</strong><label>Worldwide cultural population</label></div></div><details><summary>Local modifiers</summary><p class="muted" id="modifier-breakdown"></p></details></div></aside><section class="maparea"><div id="collection-toast" role="status" hidden></div><button id="legend-banner" type="button" hidden></button><button id="war-indicator" type="button" hidden title="Open active wars"></button><canvas id="map" aria-label="Interactive hexagonal terrain map"></canvas><section id="management" class="management" hidden aria-labelledby="panel-title"><div class="management-heading"><h2 id="panel-title"></h2><button id="close-management" title="Close panel">✕</button></div><section id="panel-technology" hidden><section class="section research" aria-label="Research"><details open><summary>Research tree</summary><p id="research-points" class="muted"></p><button id="full-technology" type="button" aria-pressed="false" aria-controls="research-tree">Full Technology Tree</button><p class="muted" id="no-research" hidden>No technologies currently available.</p><div id="research-tree"></div><details><summary>Building catalogue</summary><div id="building-catalogue"></div></details></details></section></section><section id="panel-culture" hidden><div id="culture-management"></div></section><section id="panel-religion" hidden><div id="religion-management"><p class="muted">Sacred sites are needed for religious development.</p></div></section><section id="panel-mini-map" hidden><select id="mini-mode" aria-label="Mini-map mode"><option value="terrain">Terrain</option><option value="political">Political</option><option value="culture">Cultural</option><option value="resource">Resources</option></select><canvas id="mini-map" width="420" height="280" aria-label="World mini-map"></canvas></section><section id="panel-diplomacy" hidden><section class="section"><details id="diplomacy-panel" open><summary>Diplomacy <span id="diplomacy-count"></span></summary><div id="diplomacy-content"></div><p id="diplomacy-status" class="muted" aria-live="polite"></p></details></section></section><section id="panel-victory" hidden><section class="section"><details open><summary>Culture rankings</summary><div id="live-culture-rankings"></div></details></section><section class="section achievements" aria-labelledby="achievements-title"><div class="section-heading"><h3 id="achievements-title">Achievements</h3><span id="achievement-count"></span></div><ol id="achievement-list"></ol></section><div id="live-political"></div><div id="victory-info"></div></section></section><div class="maptools"><button data-toggle="info-side" aria-controls="info-side" aria-expanded="false" aria-label="Nation information" title="Nation information">☰</button><button data-toggle="report-side" aria-controls="report-side" aria-expanded="true" title="Toggle turn reports">▤ Reports</button><button id="national-resources" type="button">Resources</button><span id="gold-hud" class="nowrap" title="Gold balance">Gold 0</span><button id="legend-missions" type="button">Missions</button><button id="trade-button" type="button" hidden>Trade</button><button id="unit-list-button" type="button" title="List your units and settlements">Units &amp; cities</button><button id="center" title="Center on your unit">Center unit</button><button id="zoom-out" title="Zoom out">−</button><button id="zoom-in" title="Zoom in">+</button><select id="map-mode" aria-label="Map mode"><option value="terrain">Terrain map</option><option value="culture">Culture and religion</option><option value="economic">Economy and trade</option><option value="resources">Resources</option><option value="military">Military</option><option value="political">Political map</option></select></div><section class="section orders" id="unit-orders" hidden aria-label="Unit orders"><h3 id="command-band">Unit orders</h3><select id="unit-select" aria-label="Controlled unit" hidden></select><button id="explore-wonder" type="button" hidden>Explore wonder</button><div id="order-state" class="order-state" aria-live="polite"></div><div class="order-actions"><button id="move" type="button">Move</button><button id="explore" type="button">Auto Explore</button><button id="guard" type="button">Guard</button><button id="repair-orders" type="button" hidden>Repair</button><button id="construct" hidden>Construct</button><button id="attack-selected" class="full" hidden>Attack rival</button><button id="hunt-selected" class="full" hidden>Hunt wildlife</button></div><label id="move-options" for="move-destination" hidden>Destination<select id="move-destination"></select></label><p id="order-notice" class="order-notice" aria-live="polite"></p><button id="cancel-order" class="cancel-order">Cancel order</button><p class="forecast" id="forecast"></p><details id="national-overview"><summary>National overview</summary><div id="national-breakdown"></div></details><section id="settlement-tools" aria-label="Stone Age management"></section></section><div class="mapfooter"><div class="turn-dock" aria-label="Turn controls"><span>Turn <b id="turn">1 / 350</b> <progress id="era-progress" value="0" max="350" aria-label="Campaign progress"></progress></span><button id="end-turn" class="primary" aria-describedby="turn-blockers" disabled>End turn</button><button id="continue-turn" type="button">Continue</button><button id="stop-turn" type="button" hidden>Stop</button><button id="era-summary" class="full" hidden>Era summary</button><p id="turn-blockers" class="turn-blockers" aria-live="polite"></p><p class="statusline" id="status" aria-live="polite"></p></div><div class="mapnote">Drag to pan · Scroll to zoom · Left-click a band to select · Right-click to move or attack</div></div></section><aside id="report-side" class="sidebar right"><section id="decision-box" class="section" aria-labelledby="decision-title" hidden><h3 id="decision-title"><span aria-hidden="true">◆</span> Decisions required <output id="decision-count"></output></h3><ul id="decision-list"></ul></section><section class="section"><details id="turn-report" open><summary id="report-title">Turn report</summary><label for="report-history">Report turn</label> <select id="report-history"></select><div id="report-content"></div></details></section><details class="section" id="selected-hex"><summary>Selected hex</summary><p class="kicker">Selected hex</p><h2 id="tile-title">Unexplored land</h2><p class="muted" id="coords"></p><div class="detail"><span>Renewable food</span><b id="tile-food"></b></div><div class="detail"><span>Food deposit</span><b id="tile-deposit"></b></div><p id="deposit-estimate" class="muted"></p><p class="resource" id="tile-resources"></p><p class="muted" id="tile-detail"></p><div id="building-actions"></div><p id="tile-building"></p><p id="tile-improvement-benefit" class="resource" aria-live="polite"></p><p id="tile-wonder"></p><p id="tile-wildlife"></p><div class="section"><h3>Visible band</h3><p class="resource" id="occupant"></p><div id="culture-legend" class="legend"></div></div></details><div class="section"><p class="kicker">Chronicle</p><div class="events" id="event-log" aria-live="polite"></div></div><div class="section"><p class="kicker">World seed</p><p id="seed-label" class="muted" style="overflow-wrap:anywhere"></p><p class="muted" style="margin-top:9px">Food sites stay in place and recover when unused. Faded icons mark depleted sites or remembered sightings.</p></div></aside></main><dialog id="city-outcome" aria-labelledby="city-outcome-title"><h2 id="city-outcome-title">Settlement captured</h2><p id="city-outcome-text"></p><div id="city-outcome-actions"></div></dialog><dialog id="settings-dialog" aria-labelledby="settings-heading"><h2 id="settings-heading">Settings</h2><label><input id="tutorial-toggle" type="checkbox" checked> First-time Adviser tutorials</label><button id="tutorial-reset" type="button">Reset tutorials</button><div class="settings-grid"><button id="new-game">New game</button><button id="open-adviser" title="Contextual Tribal Adviser">⌁ Adviser</button><button id="audio-settings" type="button" title="Audio Settings">♫ Audio</button><button id="game-guide">Game Guide</button><button id="save">Save</button><button id="load">Load</button><button id="export">Export save</button><button id="import">Import save</button></div><p id="settings-feedback" role="status"></p><footer><button id="close-settings">Close</button></footer></dialog><dialog id="adviser-dialog" aria-labelledby="adviser-title"><h2 id="adviser-title">⌁ Tribal Adviser</h2><label><input id="adviser-notify" type="checkbox"> Highlight urgent advice</label><div id="adviser-history" aria-label="Tutorial history"></div><div id="adviser-list"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="border-dialog" aria-labelledby="border-title"><h2 id="border-title">Closed national border</h2><p id="border-description"></p><label>Access <select id="border-kind"><option value="open">Open borders</option><option value="commercial">Commercial access</option><option value="military">Military access</option></select></label><button id="border-request">Request access</button><label>War objective <select id="border-objective"><option value="conquest">Conquest</option><option value="resources">Strategic resources</option><option value="trade">Trade control</option><option value="retaliation">Retaliation</option></select></label><button id="border-war">Declare war</button><form method="dialog"><button>Cancel movement</button></form></dialog><dialog id="dawn-dialog" aria-labelledby="dawn-title"><div id="dawn-illustration" aria-hidden="true" style="height:90px;background:radial-gradient(circle at 50% 85%,#fde4a6 0%,#b36e45 24%,#26364c 66%);border-radius:6px"></div><h2 id="dawn-title">The Dawn of Civilisation</h2><p id="dawn-story">For countless generations, humanity followed the seasons. Now the first permanent homes stand beside the sacred stones. Fields and cities may rise where once there was wilderness. A new chapter awaits.</p><p id="dawn-founder"></p><div id="dawn-results"></div><button id="dawn-next">Review Hunter-Gatherer results</button></dialog><dialog id="important-dialog" aria-labelledby="important-title"><h2 id="important-title"></h2><div id="important-content"></div><div id="important-choices"></div><p id="important-error" role="alert"></p><footer><button id="close-important" type="button">Dismiss</button></footer></dialog><dialog id="audio-dialog" aria-labelledby="audio-heading"><h2 id="audio-heading">Audio Settings</h2><div class="audio-mixer"><label for="audio-master">Master volume <output id="audio-value-master"></output></label><input type="range" min="0" max="100" step="1" id="audio-master"><label for="audio-music">Music volume <output id="audio-value-music"></output></label><input type="range" min="0" max="100" step="1" id="audio-music"><label for="audio-ambience">Environmental ambience volume <output id="audio-value-ambience"></output></label><input type="range" min="0" max="100" step="1" id="audio-ambience"><label for="audio-effects">Sound effects volume <output id="audio-value-effects"></output></label><input type="range" min="0" max="100" step="1" id="audio-effects"><label><input type="checkbox" id="audio-muted"> Mute all audio</label><label><input type="checkbox" id="audio-dynamicCombat"> Dynamic combat music</label></div><p class="muted" id="audio-status" role="status"></p><footer><button id="close-audio" type="button">Close audio settings</button></footer></dialog><dialog id="guide-dialog" aria-labelledby="guide-heading"><h2 id="guide-heading">Children of the Earth Game Guide</h2><p><strong>Legends.</strong> Optional missions track Grey Wolf hunts, exploration, independent descendants, and great monuments. The Resources button shows national stores and the last resolved turn’s flows.</p><p><strong>Starting era.</strong> Dawn of Humanity starts on turn 1. Dawn of Civilisation simulates the world under AI control and hands you the first permanent settlement on its founding turn. A world can finish without discovering agriculture.</p><p><strong>Turn controls.</strong> End Turn advances once. Continue repeats that action until an important change. Press Stop or Escape to cancel.</p><p><strong>Band movement.</strong> Select the band, then right-click to travel. Moving onto a productive deposit collects Food immediately. Stay gathers ordinary terrain food and consumes rations. Rotate between deposits to let them recover.</p><p><strong>Events.</strong> Read each choice’s cost and effect. Review Later leaves the decision in Reports and prevents End Turn until resolved.</p><p><strong>Wonders.</strong> Look for violet-framed miniature landmarks on explored terrain. Move onto or next to a wonder’s accessible hex and choose an exploration reward once per culture.</p><p><strong>Materials.</strong> Ordinary forest and jungle yield Timber. Hills and other rocky ground yield Stone. Rich Timber adds a renewable bonus, and illustrated stone, flint, and obsidian deposits add extra Stone. Inspect a hex for its exact rates.</p><p><strong>Succession.</strong> If your tribe loses its last band, choose a surviving same-culture tribe to continue its legacy on the current turn.</p><p><strong>Progression.</strong> Research, traditions and faith depend on your discoveries, circumstances and actions. Related tribes teach each other at shared sacred sites.</p><p><strong>Buildings.</strong> After defeating a site’s defences, choose Capture, Sack or Leave. Sacking recovers only available stores and original materials, and harms relations. Inspect a damaged site to deliver repair supplies and pledge labour. Great monuments remain as landmarks at zero condition.</p><p><strong>Shared infrastructure.</strong> Friendly tribes can agree to use eligible camps and defences. Visitors receive local benefits. Owners keep remote output and private caches. Peaceful same-culture bands can use ancestral sacred sites without an agreement.</p><p><strong>Standing orders.</strong> Auto Explore follows known paths toward unexplored terrain. Guard remains on its hex and warns you about new visible threats. Resolve interrupted orders from Reports before continuing.</p><p><strong>Rival nations.</strong> Choose a map mode to inspect politics, trade, known resources, armies, or sacred sites. Open National overview in Nation Information for combined population and accounts. In the Stone Age, use Diplomacy to negotiate commerce or combine peace concessions within your war point budget.</p><fieldset><legend>Optional pop-ups</legend><label><input type="checkbox" id="notify-discovery"> Wonder discoveries</label><label><input type="checkbox" id="notify-milestone"> Milestones</label><label><input type="checkbox" id="notify-survival"> Survival and threats</label><label><input type="checkbox" id="notify-diplomacy"> Diplomatic proposals</label></fieldset><footer><button id="close-guide" type="button">Close guide</button></footer></dialog><dialog id="new-dialog" aria-labelledby="welcome-title"><h2 id="welcome-title">Welcome to Children of the Earth</h2><p id="founder-intro">Your tribe comes from the Garden of Eden.</p><p>Beyond its borders lies a vast and unexplored world, awaiting the first footsteps of humanity.</p><p>Guide your people through the wilderness. Explore, prosper, discover and survive. Build a cultural legacy that will endure long after your founding tribe has passed into history.</p><label for="starting-era">Starting Era</label><select id="starting-era"><option value="foragers">Dawn of Humanity — Hunter-Gatherer Era</option><option value="farmers">Dawn of Civilisation — Stone Age Farmers Era</option></select><p id="starting-era-description" class="muted"></p><details id="age-of-legends" open><summary>The Age of Legends</summary><p>The world is young, and humanity has scarcely left its first footprints upon the earth.</p><p>Great beasts roam the wilderness, ancient mysteries await discovery, and our ancestors will speak of this age for thousands of years. What stories shall they tell of us?</p><div id="welcome-legends"></div><p>Go forth, and give the world something to remember.</p></details><label for="seed">World seed</label><input id="seed" autocomplete="off"><label for="map-size">World size</label><select id="map-size"><option value="64x40">Small · 64 × 40</option><option value="112x72" selected>Medium · 112 × 72</option><option value="160x100">Large · 160 × 100</option></select><div id="founding-names"><label for="new-tribe">Founding tribe name</label><input id="new-tribe" maxlength="40"><label for="new-culture">Culture name</label><input id="new-culture" maxlength="40"></div><label><span id="modern-founders-label">Modern human tribes including yours</span> <input id="modern-founders" type="number" min="1" max="16" value="3"></label><label>Neanderthal tribes <input id="neanderthal-founders" type="number" min="0" max="20" value="4"></label><label><input type="checkbox" id="ice-bridges"> Allow temporary ice bridges across cold straits</label><label id="standalone-option"><input type="checkbox" id="standalone-foragers"> End after the Hunter-Gatherer Era</label><p id="new-name-error" role="alert"></p><footer><button id="cancel-new">Cancel</button><button id="intro-load">Load browser save</button><button id="intro-audio" type="button">Audio Settings</button><button id="intro-import">Import save</button><button id="create-new" class="primary">Begin Your Journey</button></footer></dialog><dialog id="legends-dialog" aria-labelledby="legends-title"><h2 id="legends-title">Missions</h2><div id="legends-content"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="unit-list-dialog"><h2>Units and settlements</h2><div id="unit-list-content" style="display:grid;gap:6px"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="war-dialog" aria-labelledby="war-title"><h2 id="war-title">Active wars</h2><p class="muted">Enemy strength is based on currently visible units. Positive war score favours your nation.</p><div id="war-content" style="display:grid;gap:8px"></div><p id="war-status" role="status"></p><form method="dialog"><button>Close</button></form></dialog><dialog id="trade-dialog"><h2>Trade</h2><p class="muted">Available stock is quoted by reachable commercial partners; agreements depend on funds, access and storage.</p><div id="trade-content"></div><p id="trade-status" role="status"></p><form method="dialog"><button>Close</button></form></dialog><dialog id="city-dialog"><h2 id="city-title">Settlement</h2><div id="city-content" style="display:grid;gap:8px"></div><form method="dialog"><button id="city-close">Close</button></form></dialog><dialog id="resources-dialog" aria-labelledby="resources-title"><h2 id="resources-title">National resources</h2><p class="muted">Stores are kept at their current locations. The flow figures describe the last resolved turn.</p><div id="resources-content"></div><form method="dialog"><button>Close</button></form></dialog><dialog id="generation-dialog" aria-labelledby="generation-title"><h2 id="generation-title">Simulating the Hunter-Gatherer Era</h2><p id="generation-phase" role="status">Generating the world…</p><progress id="generation-progress" value="1" max="700" aria-label="Simulated turn"></progress><p id="generation-census"></p><footer><button id="cancel-generation" type="button">Cancel generation</button></footer></dialog><dialog id="history-intro" aria-labelledby="history-intro-title"><h2 id="history-intro-title">The world you inherit</h2><p id="history-intro-census"></p><div id="history-intro-nation"></div><details open><summary>Chronicle of your nation</summary><ol id="history-intro-timeline"></ol></details><p>Choose a government after the era scoreboard. Choose production for your settlement in its management panel. Your national borders govern foreign access and determine where you can improve land. See National overview for your resources and obligations.</p><form id="history-intro-form"><label for="inherited-nation">Political name</label><input id="inherited-nation" maxlength="40" required><label for="inherited-city">Settlement name</label><input id="inherited-city" maxlength="28" required><p id="history-intro-error" role="alert"></p><button class="primary">Witness the Dawn of Civilisation</button></form></dialog><dialog id="name-dialog" aria-labelledby="name-heading"><form id="name-form"><h2 id="name-heading"></h2><label for="identity-input">Name</label><input id="identity-input" maxlength="40" required><p id="name-error" role="alert"></p><footer><button type="button" id="cancel-name">Cancel</button><button type="submit" class="primary">Save name</button></footer></form></dialog><dialog id="inventory-dialog" aria-labelledby="inventory-heading"><h2 id="inventory-heading">Resource Inventory</h2><p class="muted">Projected per turn on this tile, before construction purchases, trades, or combat.</p><div id="inventory-stock"></div><footer><button id="inventory-close" type="button">Close</button></footer></dialog><dialog id="sharing-dialog" aria-labelledby="sharing-heading"><form id="share-form"><h2 id="sharing-heading">Share Resources</h2><label for="share-mode">Transfer direction</label><select id="share-mode"><option value="offer">Offer</option><option value="request">Request</option><option value="exchange">Exchange</option></select><label for="share-kind">Resource</label><select id="share-kind"></select><div id="wanted-row" hidden><label for="share-wanted">Request in exchange</label><select id="share-wanted"></select></div><label for="share-amount">Quantity</label><input type="number" id="share-amount" min="1" step="1" required><p id="share-preview" class="muted"></p><p id="share-result" role="status"></p><footer><button type="button" id="share-cancel">Cancel</button><button id="share-submit" type="submit" class="primary">Submit proposal</button></footer></form></dialog><dialog id="era-dialog" aria-labelledby="era-heading"><p class="kicker" id="era-turns"></p><h2 id="era-heading" tabindex="-1" autofocus>End of the Hunter-Gatherer Era</h2><dl id="era-stats"></dl><h3>Culture rankings</h3><div id="era-culture-rankings"></div><h3>Political rankings</h3><div id="era-political-rankings"></div><p id="era-tracking" class="muted"></p><footer><button id="historical-era" hidden>Hunter-Gatherer history</button><button id="close-era" class="primary">Review world</button></footer><button id="continue-farmers" type="button" hidden>Continue into Stone Age Farmers</button><button id="restart-from-summary" hidden>Start a new campaign</button></dialog><dialog id="construction-dialog"><h2>Construct on this tile</h2><div id="construction-options"></div><footer><button id="close-construction">Close</button></footer></dialog><dialog id="battle-dialog" aria-labelledby="battle-heading"><h2 id="battle-heading">Confirm attack</h2><p id="battle-details" class="battle-details"></p><footer><button id="cancel-attack">Cancel</button><button id="confirm-attack" class="danger">Attack now</button></footer></dialog><script id="game-script">"use strict";
+var COTE;
+(function (COTE) {
+    // Derived from existing geography: old saves retain their coastlines and acquire the same marine resources deterministically.
+    function waterDepth(t) { return !t.water ? 'land' : t.terrain === 'lake' ? 'lake' : t.terrain === 'coast' ? 'shallow' : t.elevation >= .36 ? 'shelf' : 'deep'; }
+    COTE.waterDepth = waterDepth;
+    function marineTerrainName(t) { return ({ land: t.terrain, lake: 'Lake', shallow: 'Shallow sea', shelf: 'Continental shelf', deep: 'Deep sea' })[waterDepth(t)]; }
+    COTE.marineTerrainName = marineTerrainName;
+    function mapTerrainColor(t) { return waterDepth(t) === 'shelf' ? '#315b71' : COTE.terrainColors[t.terrain]; }
+    COTE.mapTerrainColor = mapTerrainColor;
+    function marineResources(g, t) {
+        if (!g.config.continuous || !t.water || waterDepth(t) === 'deep')
+            return [];
+        const result = ['Fish'];
+        if (waterDepth(t) === 'shallow' && COTE.hash(g.seed + 'shellfish:' + t.id) % 4 === 0)
+            result.push('Shellfish');
+        return result;
+    }
+    COTE.marineResources = marineResources;
+    COTE.coastalWater = (t) => t.water && ['shallow', 'lake'].includes(waterDepth(t));
+    function marineFood(g, t) { return marineResources(g, t).includes('Fish') ? (waterDepth(t) === 'shelf' ? 65 : 85) + (marineResources(g, t).includes('Shellfish') ? 15 : 0) : 0; }
+    COTE.marineFood = marineFood;
+    function unitMovementCost(g, u, t) {
+        const land = COTE.movementCost(t, g.config);
+        if (Number.isFinite(land))
+            return land;
+        if (!g.config.continuous || !t.water || !u.boat || u.settlement || u.kind === 'pastoralBand' || COTE.isChariot(u) || u.population > 200)
+            return Infinity;
+        return COTE.coastalWater(t) ? 1 : waterDepth(t) === 'shelf' && u.boat === 'coastal' ? 2 : Infinity;
+    }
+    COTE.unitMovementCost = unitMovementCost;
+    function boatCost(u, kind) { return (kind === 'canoe' ? 8 : 14) + Math.ceil(u.population / (kind === 'canoe' ? 5 : 6)); }
+    COTE.boatCost = boatCost;
+    function boatSupply(g, u) { return g.units.find(c => c.settlement && c.tribeId === u.tribeId && c.tile === u.tile && !c.settlement.occupiedBy) ?? u; }
+    COTE.boatSupply = boatSupply;
+    function boatBlock(g, u, kind) {
+        if (!g.config.continuous || g.campaign.ended || !COTE.canResearch(COTE.tribeOf(g, u)) || u.settlement || u.kind === 'pastoralBand' || COTE.isChariot(u) || u.population > 200)
+            return 'Requires a mobile band or foot army of at most 200 people';
+        if (u.construction || u.moves < 1)
+            return 'Requires movement and no construction';
+        if (g.tiles[u.tile].water || !COTE.neighbors(u.tile, g.config.width, g.config.height).some(i => COTE.coastalWater(g.tiles[i])))
+            return 'Move to a coast or lakeshore';
+        if (kind === 'canoe' && u.boat || kind === 'coastal' && u.boat === 'coastal')
+            return 'Already equipped';
+        if (!COTE.tribeOf(g, u).research.completed.includes(kind === 'canoe' ? 'canoes' : 'coastalNavigation'))
+            return 'Requires ' + (kind === 'canoe' ? 'Dugout Canoes' : 'Coastal Navigation');
+        if (boatSupply(g, u).materials.timber < boatCost(u, kind))
+            return 'Insufficient Timber';
+        return '';
+    }
+    COTE.boatBlock = boatBlock;
+    function outfitBoat(g, u, kind) {
+        if (boatBlock(g, u, kind))
+            return false;
+        const source = boatSupply(g, u), cost = boatCost(u, kind);
+        source.materials.timber -= cost;
+        g.ledger.materialSpent.timber += cost;
+        COTE.noteNationalFlow(g, u.tribeId, 'timber', 'consumption', cost);
+        u.boat = kind;
+        u.moves = 0;
+        u.order = { kind: 'guard' };
+        u.ordersSatisfiedTurn = g.turn;
+        COTE.log(g, COTE.bandName(g, u) + ' equipped ' + (kind === 'canoe' ? 'dugout canoes' : 'coastal boats') + '.');
+        return true;
+    }
+    COTE.outfitBoat = outfitBoat;
+    function coastalClaims(g, city, owned) {
+        if (!g.config.continuous || city.settlement?.occupiedBy || !COTE.tribeOf(g, city).research.completed.includes('fishing'))
+            return;
+        const claims = g.claims, limit = Math.min(8, 4 + Math.floor(city.population / 2500));
+        const frontier = new Set();
+        for (const i of owned)
+            for (const n of COTE.neighbors(i, g.config.width, g.config.height))
+                if (COTE.coastalWater(g.tiles[n]) && claims[n] === undefined && COTE.hexDistance(g.tiles[n], g.tiles[city.tile]) <= 4)
+                    frontier.add(n);
+        const waterCount = [...owned].filter(i => g.tiles[i].water).length;
+        for (const n of [...frontier].sort((a, b) => COTE.hexDistance(g.tiles[a], g.tiles[city.tile]) - COTE.hexDistance(g.tiles[b], g.tiles[city.tile]) || a - b).slice(0, Math.max(0, limit - waterCount))) {
+            claims[n] = city.id;
+            owned.add(n);
+        }
+    }
+    COTE.coastalClaims = coastalClaims;
+})(COTE || (COTE = {}));
 var COTE;
 (function (COTE) {
     COTE.marketGoods = ['food', 'timber', 'stone', 'obsidian', 'horses', 'luxury'];
@@ -438,7 +520,7 @@ var COTE;
         }
         for (const t of COTE.livingTribes(g)) {
             const a = COTE.commerceOf(t);
-            const produced = COTE.canResearch(t) ? Math.max(0, Math.min(cap - a.available.luxury, COTE.legalCities(g, t.id).filter(c => !c.settlement?.occupiedBy).reduce((n, c) => n + (t.research.completed.includes('luxuries') ? (c.settlement?.buildings.pottery ?? 0) : 0) + COTE.operatingDistrictCount(g, c, 'pigmentWorks') + COTE.operatingDistrictCount(g, c, 'clayPit') + COTE.operatingDistrictCount(g, c, 'saltWorks'), 0))) : 0;
+            const produced = COTE.canResearch(t) ? Math.max(0, Math.min(cap - a.available.luxury, COTE.legalCities(g, t.id).filter(c => !c.settlement?.occupiedBy).reduce((n, c) => n + (t.research.completed.includes('luxuries') ? (c.settlement?.buildings.pottery ?? 0) : 0) + COTE.operatingDistrictCount(g, c, 'pigmentWorks') + COTE.operatingDistrictCount(g, c, 'clayPit') + COTE.operatingDistrictCount(g, c, 'saltWorks') + COTE.operatingDistrictCount(g, c, 'shellfishery'), 0))) : 0;
             COTE.noteNationalFlow(g, t.id, 'luxury', 'production', produced);
             a.available.luxury += produced;
             a.made.luxury += produced;
@@ -1213,6 +1295,7 @@ var COTE;
             const owned = new Set(territoryTiles(g, city));
             if (!city.settlement?.occupiedBy) {
                 const target = territoryTarget(city.population) + 1;
+                let landCount = [...owned].filter(id => !g.tiles[id].water).length;
                 const frontier = new Set();
                 const extend = (tile) => {
                     for (const next of COTE.neighbors(tile, g.config.width, g.config.height)) {
@@ -1222,13 +1305,14 @@ var COTE;
                     }
                 };
                 for (const tile of owned)
-                    extend(tile);
+                    if (!g.tiles[tile].water)
+                        extend(tile);
                 const score = (id) => {
                     const tile = g.tiles[id];
                     return tile.fertility * 2 + Number(tile.river) + Number(!!g.herds?.[id] || !!COTE.feature(tile, 'obsidian'))
                         + Number(!!g.buildings[id] || !!g.tradePosts?.[id]) * 1.2 - COTE.hexDistance(tile, g.tiles[city.tile]) * 2.5;
                 };
-                while (owned.size < target && frontier.size) {
+                while (landCount < target && frontier.size) {
                     let chosen = -1, best = -Infinity;
                     for (const id of frontier) {
                         const value = score(id);
@@ -1239,10 +1323,12 @@ var COTE;
                     }
                     claims[chosen] = city.id;
                     owned.add(chosen);
+                    landCount++;
                     frontier.delete(chosen);
                     extend(chosen);
                 }
             }
+            COTE.coastalClaims(g, city, owned);
             for (const tile of owned)
                 transferTerritorialSites(g, tile, city.tribeId);
             const known = new Set(city.known);
@@ -1312,7 +1398,7 @@ var COTE;
             for (const tile of queue) {
                 const steps = distances.get(tile);
                 for (const next of COTE.neighbors(tile, g.config.width, g.config.height)) {
-                    if (!Number.isFinite(COTE.movementCost(g.tiles[next], g.config)) || distances.has(next))
+                    if (!Number.isFinite(COTE.unitMovementCost(g, u, g.tiles[next])) || distances.has(next))
                         continue;
                     const boundary = borderOwner(g, u, next);
                     if (boundary === undefined)
@@ -1643,7 +1729,7 @@ var COTE;
         if (g.turn % 8 === u.id % 8 && COTE.treasuryOf(COTE.tribeOf(g, u)).gold > 12 && COTE.politicalManpower(g, u.tribeId) < u.population * .12
             && COTE.chooseArmyRecruit(g, u))
             return;
-        for (const kind of ['orchard', 'lumber', 'quarry', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks'])
+        for (const kind of ['fishery', 'shellfishery', 'orchard', 'lumber', 'quarry', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks'])
             if (!COTE.cityDistricts(g, u, kind).length && COTE.districtSites(g, u, kind).some(tile => !g.districts?.[tile] && !g.buildings[tile] && COTE.buildDistrict(g, u, kind, tile)))
                 return;
         for (const kind of ['herd', 'obsidian', 'tower'])
@@ -1736,15 +1822,16 @@ var COTE;
         return Object.entries(g.districts ?? {}).filter(([, d]) => d.city === u.id && (!kind || d.kind === kind));
     }
     COTE.cityDistricts = cityDistricts;
-    function cityLabour(g, u) { return Math.min(1, Math.max(.2, u.population / Math.max(1, COTE.territoryTiles(g, u).length * 12))); }
+    function cityLabour(g, u) { return Math.min(1, Math.max(.2, u.population / Math.max(1, COTE.territoryTiles(g, u).filter(i => !g.tiles[i].water).length * 12))); }
     COTE.cityLabour = cityLabour;
-    COTE.districtLabel = (kind) => ({ farm: 'Farm', homes: 'Residential district', lumber: 'Lumber camp', quarry: 'Quarry', orchard: 'Berry orchard', herbalGarden: 'Herbal garden', pigmentWorks: 'Pigment workshop', clayPit: 'Clay pit', saltWorks: 'Salt works' }[kind]);
+    COTE.districtLabel = (kind) => ({ farm: 'Farm', homes: 'Residential district', lumber: 'Lumber camp', quarry: 'Quarry', orchard: 'Berry orchard', herbalGarden: 'Herbal garden', pigmentWorks: 'Pigment workshop', clayPit: 'Clay pit', saltWorks: 'Salt works', fishery: 'Coastal fishery', shellfishery: 'Shellfish beds' }[kind]);
     function districtBaseBenefit(g, tile, kind) {
         const t = g.tiles[tile];
         switch (kind) {
             case 'farm': return 150 + t.fertility * 300 + (t.depositType === 'Wild grain' ? 200 : 0);
             case 'homes': return 450;
             case 'orchard': return 12 + t.depositCapacity * .025;
+            case 'fishery': return 75;
             case 'lumber': return COTE.feature(t, 'richTimber') ? 12 : t.resources.includes('Timber') ? 8 : 4;
             case 'quarry': return COTE.feature(t, 'stone') || COTE.feature(t, 'flint') ? 12 : t.resources.includes('Stone') ? 8 : 4;
             default: return 1;
@@ -1764,7 +1851,7 @@ var COTE;
     }
     COTE.settledStructureName = settledStructureName;
     function cityNaturalOutput(g, u) {
-        const land = COTE.territoryTiles(g, u).map(id => g.tiles[id]);
+        const land = COTE.territoryTiles(g, u).map(id => g.tiles[id]).filter(t => !t.water);
         let timber = 0, stone = 0, food = 0;
         for (const t of land) {
             const harsh = ['desert', 'snow', 'tundra'].includes(t.terrain);
@@ -1783,7 +1870,7 @@ var COTE;
         const labour = Math.min(1, Math.max(.2, u.population / Math.max(1, land.length * 12)));
         const districts = cityDistricts(g, u).filter(([, d]) => d.work <= 0);
         const bonus = (kind) => districts.filter(([, d]) => d.kind === kind).reduce((n, [id, d]) => n + districtBaseBenefit(g, +id, kind) * d.condition / 100, 0);
-        return { food: Math.floor(food * labour + bonus('orchard')), timber: Math.floor(timber * labour + bonus('lumber') + 3 * (u.settlement?.buildings.carpenter ?? 0)), stone: Math.floor(stone * labour + bonus('quarry') + 3 * (u.settlement?.buildings.stoneWorkshop ?? 0)) };
+        return { food: Math.floor(food * labour + bonus('orchard') + bonus('fishery') * labour), timber: Math.floor(timber * labour + bonus('lumber') + 3 * (u.settlement?.buildings.carpenter ?? 0)), stone: Math.floor(stone * labour + bonus('quarry') + 3 * (u.settlement?.buildings.stoneWorkshop ?? 0)) };
     }
     COTE.cityNaturalOutput = cityNaturalOutput;
     function districtCapacity(g, u, kind) {
@@ -1800,14 +1887,14 @@ var COTE;
         const d = existing ? g.districts?.[tile] : undefined;
         if (d && d.work > 0)
             return 'Under construction or repair · no output until finished (' + d.work + ' work remaining)';
-        const condition = d ? d.condition / 100 : 1, amount = districtBaseBenefit(g, tile, kind) * condition, fmt = (n) => Number(n.toFixed(1)).toString();
+        const condition = d ? d.condition / 100 : 1, amount = districtBaseBenefit(g, tile, kind) * condition * (kind === 'fishery' ? cityLabour(g, u) : 1), fmt = (n) => Number(n.toFixed(1)).toString();
         if (kind === 'farm') {
             const workers = Math.floor(amount), fields = COTE.settlementFields(g, u), current = COTE.settlementFarmFood(g, u, fields), other = COTE.settlementFarmFood(g, u, Math.max(0, fields + (existing ? -workers : workers)));
             return '+' + workers + ' agricultural worker capacity · ' + (existing ? 'current marginal' : 'additional') + ' food potential ' + fmt(Math.abs(other - current)) + '/turn at current population and weather';
         }
         if (kind === 'homes')
             return '+' + Math.floor(amount) + ' housing';
-        if (kind === 'lumber' || kind === 'quarry' || kind === 'orchard')
+        if (kind === 'lumber' || kind === 'quarry' || kind === 'orchard' || kind === 'fishery')
             return '+' + fmt(amount) + ' ' + (kind === 'lumber' ? 'Timber' : kind === 'quarry' ? 'Stone' : 'Food') + '/turn before stock limits and rounding';
         return (condition >= .5 ? '+1 ' + (kind === 'herbalGarden' ? 'Science' : 'Luxury Goods') + '/turn' : 'Inactive below 50% condition');
     }
@@ -1920,7 +2007,7 @@ var COTE;
     COTE.settlementFoodForecast = settlementFoodForecast;
     COTE.districtSpecialties = { herbalGarden: { feature: 'medicine', tech: 'plant', name: 'Herbal garden', effect: '+1 Science/turn' }, pigmentWorks: { feature: 'ochre', tech: 'luxuries', name: 'Pigment workshop', effect: '+1 Luxury Goods/turn' }, clayPit: { feature: 'clay', tech: 'pottery', name: 'Clay pit', effect: '+1 Luxury Goods/turn' }, saltWorks: { feature: 'salt', tech: 'preservation', name: 'Salt works', effect: '+1 Luxury Goods/turn' } };
     function districtUnlock(g, u, kind) {
-        const tech = kind === 'orchard' ? 'plant' : kind in COTE.districtSpecialties ? COTE.districtSpecialties[kind].tech : undefined;
+        const tech = kind === 'fishery' || kind === 'shellfishery' ? 'netFishing' : kind === 'orchard' ? 'plant' : kind in COTE.districtSpecialties ? COTE.districtSpecialties[kind].tech : undefined;
         return tech && !COTE.tribeOf(g, u).research.completed.includes(tech) ? 'Requires ' + COTE.technologies.find(t => t.id === tech).name : '';
     }
     COTE.districtUnlock = districtUnlock;
@@ -1929,6 +2016,8 @@ var COTE;
     function districtSites(g, u, kind) {
         const footprint = [u.tile, ...cityDistricts(g, u, 'homes').filter(([, d]) => d.work === 0 && d.condition > 0).map(([id]) => +id)];
         const options = COTE.sovereignty(g) && kind !== 'homes' && u.settlement ? COTE.territoryTiles(g, u) : [...new Set(footprint.flatMap(id => COTE.neighbors(id, g.config.width, g.config.height)))];
+        if (kind === 'fishery' || kind === 'shellfishery')
+            return COTE.sovereignty(g) ? options.filter(id => COTE.coastalWater(g.tiles[id]) && COTE.claimedCity(g, id)?.id === u.id && !g.districts?.[id] && !g.buildings[id] && !g.units.some(v => v.tile === id) && COTE.marineResources(g, g.tiles[id]).includes(kind === 'fishery' ? 'Fish' : 'Shellfish')) : [];
         return options.filter(id => id !== u.tile && !g.monumentProjects?.[id] && !COTE.feature(g.tiles[id], 'obsidian') && !g.obsidianSites?.[id] && !g.tradePosts?.[id] && g.herds?.[id]?.owner == null && (!g.districts?.[id] || COTE.sovereignty(g) && g.districts[id].city === u.id && g.districts[id].work === 0 && g.districts[id].kind !== kind) && (!g.buildings[id] || COTE.sovereignty(g) && g.buildings[id].owner === u.tribeId && ['hunting', 'fishing', 'camp', 'cache', 'tower'].includes(g.buildings[id].kind) && g.buildings[id].food === 0) && !g.units.some(v => v.tile === id)
             && Number.isFinite(COTE.movementCost(g.tiles[id], g.config))
             && (kind === 'homes' || kind === 'farm' && COTE.agriculturalLand(g.tiles[id]) || kind === 'orchard' && g.tiles[id].depositType === 'Berries' || kind in COTE.districtSpecialties && !!COTE.feature(g.tiles[id], COTE.districtSpecialties[kind].feature) || kind === 'lumber' && COTE.terrainMaterials(g, g.tiles[id]).timber > 0 || kind === 'quarry' && (COTE.terrainMaterials(g, g.tiles[id]).stone > 0 || !!COTE.feature(g.tiles[id], 'stone') || !!COTE.feature(g.tiles[id], 'flint')))
@@ -2021,7 +2110,7 @@ var COTE;
         const amount = Math.min(4, COTE.treasuryOf(COTE.tribeOf(g, city)).gold);
         if (amount)
             transferGold(g, city.tribeId, u.tribeId, amount);
-        const good = district.kind === 'farm' || district.kind === 'orchard' ? 'food' : district.kind === 'lumber' ? 'timber' : district.kind === 'quarry' ? 'stone' : undefined;
+        const good = district.kind === 'farm' || district.kind === 'orchard' || district.kind === 'fishery' ? 'food' : district.kind === 'lumber' ? 'timber' : district.kind === 'quarry' ? 'stone' : undefined;
         if (good) {
             const loot = Math.max(0, Math.min(good === 'food' ? 35 : 8, COTE.stock(city, good), COTE.capacity(g, u, good) - COTE.stock(u, good)));
             if (loot)
@@ -2126,7 +2215,7 @@ var COTE;
     }
     COTE.improveHerd = improveHerd;
     function pastoralBlock(g, u) {
-        if (!COTE.economy(g) || g.campaign.ended || u.kind !== 'hunterGatherers' || !COTE.canResearch(COTE.tribeOf(g, u)) || !COTE.tribeOf(g, u).research.completed.includes('pastoral'))
+        if (g.tiles[u.tile].water || !COTE.economy(g) || g.campaign.ended || u.kind !== 'hunterGatherers' || !COTE.canResearch(COTE.tribeOf(g, u)) || !COTE.tribeOf(g, u).research.completed.includes('pastoral'))
             return 'Requires Pastoral Nomadism and an eligible hunter-gatherer band';
         if (!Object.entries(g.herds ?? {}).some(([id, h]) => h.owner === u.tribeId && Number.isFinite(COTE.controlDistance(g, u.tile, +id, COTE.mobileControlRange(g, u)))))
             return 'Build or control a livestock pen within control range first';
@@ -2137,6 +2226,7 @@ var COTE;
         if (pastoralBlock(g, u))
             return false;
         u.kind = 'pastoralBand';
+        delete u.boat;
         return true;
     }
     COTE.becomePastoral = becomePastoral;
@@ -2839,6 +2929,7 @@ var COTE;
     function asSettlement(g, u, parent) {
         const t = COTE.tribeOf(g, u);
         u.kind = 'settlement';
+        delete u.boat;
         u.moves = 0;
         u.order = null;
         u.construction = null;
@@ -3456,12 +3547,15 @@ var COTE;
         { "id": "craftGuilds", "name": "Craft Specialisation", "requires": "Specialised Labour and Advanced Woodcraft", "benefit": "+10% city Production" },
         { "id": "shieldCraft", "name": "Shield Making", "requires": "Weaving and Polished Stone Tools", "benefit": "+10% military defensive strength" },
         { "id": "formationDrills", "name": "Formation Drill", "requires": "Specialised Labour, Defensive Architecture and Shield Making", "benefit": "+8% military attack and defence" },
-        { "id": "animalHusbandry", "name": "Selective Herding", "requires": "Seasonal Herding and livestock exposure", "benefit": "+20% Food from livestock pens" }
+        { "id": "animalHusbandry", "name": "Selective Herding", "requires": "Seasonal Herding and livestock exposure", "benefit": "+20% Food from livestock pens" },
+        { id: 'canoes', name: 'Dugout Canoes', requires: 'Fishing Knowledge, Stone Tools and timber', benefit: 'Equip mobile units to travel across shallows and lakes' },
+        { id: 'netFishing', name: 'Net Fishing', requires: 'Advanced Fishing and Weaving', benefit: 'Construct marine fisheries and harvest shellfish' },
+        { id: 'coastalNavigation', name: 'Coastal Navigation', requires: 'Dugout Canoes and Advanced Woodcraft', benefit: 'Equip coastal boats to cross continental shelves' }
     ];
     COTE.technologies = [...COTE.foragerTechnologies, ...COTE.farmerTechnologies];
-    const extendedResearch = COTE.farmerTechnologies.slice(-12).map(t => t.id);
-    COTE.currentTechnologies = (g) => (COTE.farmersActive(g) ? COTE.technologies : COTE.continuousCampaign(g) ? COTE.technologies.filter(t => COTE.foragerTechnologies.some(x => x.id === t.id) || t.id === 'crops' || t.id === 'sedentary') : COTE.foragerTechnologies).filter(t => (COTE.revised(g) || t.id !== 'rites' && t.id !== 'waters') && (g.config.continuous || !extendedResearch.some(id => id === t.id)));
-    COTE.researchCosts = { rites: 18, waters: 18, stone: 18, fire: 18, preservation: 44, spears: 34, clothing: 33, shelters: 35, animal: 34, plant: 32, drying: 66, migration: 49, organisation: 42, monuments: 40, crops: 24, sedentary: 26, domestication: 29, hunting: 32, polished: 28, pottery: 25, weaving: 28, irrigation: 34, granaries: 36, mudbrick: 29, masonry: 41, herding: 35, pastoral: 41, fishing: 30, sanitation: 38, labor: 40, administration: 38, confederation: 45, defenses: 37, urban: 54, chariots: 52, obsidianWork: 29, luxuries: 33, seedSelection: 85, cropRotation: 125, waterManagement: 135, sealedStorage: 95, woodcraft: 90, plannedHousing: 150, accounting: 110, civicLaw: 180, craftGuilds: 145, shieldCraft: 95, formationDrills: 160, animalHusbandry: 115 };
+    const extendedResearch = COTE.farmerTechnologies.slice(-15).map(t => t.id);
+    COTE.currentTechnologies = (g) => (COTE.farmersActive(g) ? COTE.technologies : COTE.continuousCampaign(g) ? COTE.technologies.filter(t => COTE.foragerTechnologies.some(x => x.id === t.id) || t.id === 'crops' || t.id === 'sedentary' || t.id === 'canoes') : COTE.foragerTechnologies).filter(t => (COTE.revised(g) || t.id !== 'rites' && t.id !== 'waters') && (g.config.continuous || !extendedResearch.some(id => id === t.id)));
+    COTE.researchCosts = { rites: 18, waters: 18, stone: 18, fire: 18, preservation: 44, spears: 34, clothing: 33, shelters: 35, animal: 34, plant: 32, drying: 66, migration: 49, organisation: 42, monuments: 40, crops: 24, sedentary: 26, domestication: 29, hunting: 32, polished: 28, pottery: 25, weaving: 28, irrigation: 34, granaries: 36, mudbrick: 29, masonry: 41, herding: 35, pastoral: 41, fishing: 30, sanitation: 38, labor: 40, administration: 38, confederation: 45, defenses: 37, urban: 54, chariots: 52, obsidianWork: 29, luxuries: 33, seedSelection: 85, cropRotation: 125, waterManagement: 135, sealedStorage: 95, woodcraft: 90, plannedHousing: 150, accounting: 110, civicLaw: 180, craftGuilds: 145, shieldCraft: 95, formationDrills: 160, animalHusbandry: 115, canoes: 70, netFishing: 110, coastalNavigation: 155 };
     COTE.researchEffects = { stoneYield: .05, fireProtection: .12, spearStrength: .20, spearHunt: 0, clothingRations: .12,
         shelterProtection: .18, animalHarvest: .15, plantHarvest: .15, migrationVision: 1, migrationTerrains: 5 };
     function newResearch(completed = []) {
@@ -3482,7 +3576,7 @@ var COTE;
             e.stone || (e.stone = tile.resources.includes('Stone') || tile.terrain === 'hill');
             const kind = includeDeposits && tile.depositId > 0 ? COTE.depositKind(tile) : null;
             e.game || (e.game = tile.resources.includes('Wild game') || kind === 'Wild game');
-            e.fish || (e.fish = tile.resources.includes('Fish') || kind === 'Fish');
+            e.fish || (e.fish = tile.resources.includes('Fish') || kind === 'Fish' || COTE.marineResources(g, tile).includes('Fish'));
             e.plants || (e.plants = tile.resources.includes('Wild grain') || kind === 'Berries' || kind === 'Wild grain');
             if (!tile.water && !e.terrains.includes(tile.terrain))
                 e.terrains.push(tile.terrain);
@@ -3495,7 +3589,7 @@ var COTE;
         const { completed, exposure: e } = t.research;
         if (completed.includes(id))
             return false;
-        if (COTE.farmerTechnologies.some(tech => tech.id === id) && !c.farmersStarted && !(c.continuous && c.farmers?.enabled !== false && (id === 'crops' || id === 'sedentary')))
+        if (COTE.farmerTechnologies.some(tech => tech.id === id) && !c.farmersStarted && !(c.continuous && c.farmers?.enabled !== false && (id === 'crops' || id === 'sedentary' || id === 'canoes')))
             return false;
         switch (id) {
             case 'rites': return c.overhaul !== false && e.stone;
@@ -3546,6 +3640,9 @@ var COTE;
             case 'shieldCraft': return !!c.continuous && completed.includes('weaving') && completed.includes('polished') && true;
             case 'formationDrills': return !!c.continuous && completed.includes('labor') && completed.includes('defenses') && completed.includes('shieldCraft') && true;
             case 'animalHusbandry': return !!c.continuous && completed.includes('herding') && !!e.livestock;
+            case 'canoes': return !!c.continuous && completed.includes('waters') && completed.includes('stone') && e.timber && e.fish;
+            case 'netFishing': return !!c.continuous && completed.includes('fishing') && completed.includes('weaving') && e.fish;
+            case 'coastalNavigation': return !!c.continuous && completed.includes('canoes') && completed.includes('woodcraft') && e.fish;
             case 'migration': return (completed.includes('animal') || completed.includes('plant')) && e.terrains.length >= c.techEffects.migrationTerrains;
         }
     }
@@ -3585,7 +3682,7 @@ var COTE;
     COTE.selectResearch = selectResearch;
     function researchOutput(g, t) { return (COTE.canResearch(t) ? g.config.researchRate : 0) * COTE.lineageModifiers(g, t).research * (COTE.governmentOf(t) === 'republic' ? 1.1 : 1) * (1 + (t.research.completed.includes('confederation') ? .05 : 0) + COTE.cultureModifier(g, t, 'research') + COTE.missionBuff(g, t, 'research') + (COTE.hasPractice(t, 'ancestralWisdom') ? .10 : 0)); }
     COTE.researchOutput = researchOutput;
-    function coteLateResearch(g) { return g.config.continuous && COTE.farmersActive(g) ? ['seedSelection', 'cropRotation', 'waterManagement', 'sealedStorage', 'woodcraft', 'plannedHousing', 'accounting', 'civicLaw', 'craftGuilds', 'shieldCraft', 'formationDrills', 'animalHusbandry'] : []; }
+    function coteLateResearch(g) { return g.config.continuous && COTE.farmersActive(g) ? ['seedSelection', 'cropRotation', 'waterManagement', 'sealedStorage', 'woodcraft', 'plannedHousing', 'accounting', 'civicLaw', 'craftGuilds', 'shieldCraft', 'formationDrills', 'animalHusbandry', 'canoes', 'netFishing', 'coastalNavigation'] : []; }
     function advanceResearch(g, t) {
         if (!COTE.canResearch(t))
             return;
@@ -3596,7 +3693,7 @@ var COTE;
             const actor = g.units.find(u => u.tribeId === t.id);
             const prefersFarms = !!actor && (!!actor.settlement || COTE.aiSettlementInclination(g, t, actor) > .50);
             const era = !COTE.farmersActive(g) ? [] : prefersFarms
-                ? ['crops', 'fire', 'shelters', 'sedentary', 'rites', 'polished', 'granaries', 'sanitation', 'masonry', 'administration', 'irrigation', 'mudbrick', 'urban', 'labor', 'defenses', 'obsidianWork', 'pottery', 'weaving', 'luxuries', 'domestication']
+                ? ['crops', 'fire', 'shelters', 'sedentary', 'rites', 'polished', 'granaries', 'sanitation', 'masonry', 'administration', 'irrigation', 'mudbrick', 'urban', 'labor', 'defenses', 'obsidianWork', 'pottery', 'weaving', 'luxuries', 'domestication', 'fishing', 'netFishing']
                 : COTE.revised(g) ? ['domestication', 'herding', 'pastoral', 'crops', 'shelters', 'sedentary', 'hunting', 'fishing', 'polished', 'confederation', 'weaving', 'obsidianWork', 'chariots', 'pottery', 'luxuries']
                     : ['domestication', 'herding', 'pastoral', 'hunting', 'fishing', 'polished', 'confederation', 'weaving', 'pottery'];
             const tracks = {
@@ -3605,7 +3702,8 @@ var COTE;
                 war: ['polished', 'obsidianWork', 'weaving', 'chariots'], defence: ['defenses', 'polished']
             };
             const strategy = COTE.farmersActive(g) && t.strategy ? tracks[t.strategy.kind] ?? [] : [];
-            r.active = [...strategy, ...era, ...(COTE.continuousCampaign(g) && !COTE.farmersActive(g) ? ['crops', 'sedentary'] : []), ...(COTE.revised(g) ? ['rites', 'shelters', 'waters'] : []), ...preferred, ...priority, ...(coteLateResearch(g))].find(id => eligibleResearch(t, id, g.config)) ?? null;
+            const maritime = g.config.continuous && actor && COTE.hash(g.seed + ':seafarer:' + t.id) % 3 === 0 && actor.known.some(i => COTE.coastalWater(g.tiles[i])) ? ['canoes', 'fishing', 'netFishing', 'coastalNavigation'] : [];
+            r.active = [...strategy, ...maritime, ...era, ...(COTE.continuousCampaign(g) && !COTE.farmersActive(g) ? ['crops', 'sedentary'] : []), ...(COTE.revised(g) ? ['rites', 'shelters', 'waters'] : []), ...preferred, ...priority, ...(g.config.continuous && !COTE.farmersActive(g) ? ['canoes'] : []), ...(coteLateResearch(g))].find(id => eligibleResearch(t, id, g.config)) ?? null;
         }
         const next = (r.fraction ?? 0) + researchOutput(g, t);
         r.points += Math.floor(next + 1e-9);
@@ -5592,6 +5690,10 @@ var COTE;
 var COTE;
 (function (COTE) {
     COTE.divergenceDefaults = { age: 50, population: 100, points: 50, isolation: 14, opinion: -25, isolationTurns: 200, contactMemory: 14, reconnection: 3, cooldown: 100, aiInterval: 31, aiChance: .28 };
+    function divergenceInterval(g) { const configured = g.config.divergence.isolationTurns ?? 200; return g.config.continuous && configured === 200 ? (COTE.farmersActive(g) ? 130 : 90) : configured; }
+    COTE.divergenceInterval = divergenceInterval;
+    function culturalLinkDistance(g) { const configured = g.config.divergence.isolation ?? 14; return g.config.continuous && configured === 14 ? (COTE.farmersActive(g) ? 12 : 8) : configured; }
+    COTE.culturalLinkDistance = culturalLinkDistance;
     const pairKey = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
     function culturalContact(g, a, b) {
         if (a !== b && g.tribes[a]?.cultureId === g.tribes[b]?.cultureId) {
@@ -5623,7 +5725,7 @@ var COTE;
     }
     function updateIsolation(g) {
         var _a;
-        const rules = { ...COTE.divergenceDefaults, ...g.config.divergence };
+        const rules = { ...COTE.divergenceDefaults, ...g.config.divergence, isolationTurns: divergenceInterval(g), isolation: culturalLinkDistance(g) };
         const costs = g.tiles.map(tile => COTE.movementCost(tile, g.config) + (tile.terrain === 'desert' ? 2 : 0));
         let network = isolationRoutes.get(g);
         if (!network || network.limit !== rules.isolation || costs.some((cost, i) => cost !== network.costs[i])) {
@@ -5693,7 +5795,7 @@ var COTE;
     }
     COTE.updateIsolation = updateIsolation;
     function divergenceBlock(g, tribe) {
-        const rules = { ...COTE.divergenceDefaults, ...g.config.divergence };
+        const rules = { ...COTE.divergenceDefaults, ...g.config.divergence, isolationTurns: divergenceInterval(g), isolation: culturalLinkDistance(g) };
         if (g.campaign.ended)
             return 'Campaign complete';
         if (tribe.divergedAt && g.turn - tribe.divergedAt < rules.cooldown)
@@ -7200,7 +7302,7 @@ var COTE;
     COTE.visibleWildlife = visibleWildlife;
     function canHunt(g, u, a) {
         return !g.campaign.ended && u.population > 0 && u.moves >= 1 && !u.construction && u.attackedTurn !== g.turn
-            && g.animals?.includes(a) && visibleWildlife(g, u, 1).includes(a);
+            && !g.tiles[u.tile].water && g.animals?.includes(a) && visibleWildlife(g, u, COTE.attackRange(u)).includes(a);
     }
     COTE.canHunt = canHunt;
     function animalBattle(g, a, u, hunt, location = u.tile) {
@@ -7210,7 +7312,7 @@ var COTE;
         const human = COTE.combatStrength(g, u, !hunt), chance = roll(g, 'fight:' + g.turn + ':' + a.id + ':' + u.id);
         const win = human * (.86 + chance * .28) >= strength;
         const before = u.population, animalBefore = a.vitality;
-        const deaths = Math.min(u.population, Math.ceil(Math.min(spec.strength, u.population * COTE.faunaRules(g).lethality) * (win ? .08 : .35)));
+        const deaths = hunt && COTE.hexDistance(g.tiles[u.tile], g.tiles[a.tile]) > 1 ? 0 : Math.min(u.population, Math.ceil(Math.min(spec.strength, u.population * COTE.faunaRules(g).lethality) * (win ? .08 : .35)));
         u.population -= deaths;
         g.ledger.deaths += deaths;
         g.ledger.combatDeaths += deaths;
@@ -7286,8 +7388,7 @@ var COTE;
             }
             else
                 g.report?.combat.push(message);
-            if (!hunt || g.config.continuous)
-                (g.criticalReports ?? (g.criticalReports = [])).push({ tile: location, unitId: u.id, message, visual });
+            (g.criticalReports ?? (g.criticalReports = [])).push({ tile: location, unitId: u.id, message, visual });
         }
     }
     function wildlifeEntry(g, u, a, location) {
@@ -7311,10 +7412,10 @@ var COTE;
             return false;
         u.moves = 0;
         u.attackedTurn = g.turn;
-        animalBattle(g, a, u, true);
+        animalBattle(g, a, u, true, a.tile);
         if (COTE.controlledUnit(g, u)) {
             if (u.population > 0) {
-                u.order = { kind: 'stay' };
+                u.order = { kind: g.config.continuous ? 'guard' : 'stay' };
                 u.ordersSatisfiedTurn = g.turn;
                 delete g.notices[u.id];
             }
@@ -8049,7 +8150,7 @@ var COTE;
     COTE.unitNeed = unitNeed;
     function localFood(g, t, tile) {
         const tribe = COTE.tribeOf(g, t), tech = tribe.research.completed, e = g.config.techEffects, need = unitNeed(g, t, tile);
-        const renewable = COTE.stoneGathering(g, t) + Math.round(tile.foodYield * (g.config.ordinaryFoodMultiplier ?? 1) * (1 + COTE.faithModifier(g, tribe, 'ordinary food') + COTE.cultureModifier(g, tribe, 'ordinary food') + COTE.cultureModifier(g, tribe, 'resources') + (tech.includes('stone') ? e.stoneYield : 0)));
+        const renewable = tile.water && t.boat ? COTE.marineFood(g, tile) : COTE.stoneGathering(g, t) + Math.round(tile.foodYield * (g.config.ordinaryFoodMultiplier ?? 1) * (1 + COTE.faithModifier(g, tribe, 'ordinary food') + COTE.cultureModifier(g, tribe, 'ordinary food') + COTE.cultureModifier(g, tribe, 'resources') + (tech.includes('stone') ? e.stoneYield : 0)));
         const kind = tile.depositId > 0 || tile.deposit > 0 ? depositKind(tile) : null;
         const camp = (kind === 'Wild game' ? COTE.localBuildingEffect(g, t, tile.id, 'hunting') : kind === 'Fish' ? COTE.localBuildingEffect(g, t, tile.id, 'fishing') : 0) / 100;
         const effort = camp + COTE.cultureModifier(g, tribe, 'resources') + (kind === 'Wild game' ? COTE.cultureModifier(g, tribe, 'wild game food') : kind === 'Berries' || kind === 'Wild grain' ? COTE.cultureModifier(g, tribe, 'plant food') : 0) + 0
@@ -8574,7 +8675,7 @@ var COTE;
                 for (const next of COTE.neighbors(id, g.config.width, g.config.height)) {
                     if (blocked.has(next) || !speculative && !g.explored[next] || sight.has(next) && !COTE.canCrossBorder(g, t, id, next))
                         continue;
-                    const step = g.explored[next] ? movementCost(g.tiles[next], g.config) : g.config.movementCosts.open;
+                    const step = g.explored[next] ? COTE.unitMovementCost(g, t, g.tiles[next]) : g.config.movementCosts.open;
                     if (step > budget)
                         continue;
                     const remaining = distance < t.moves ? t.moves - distance : budget - (distance - t.moves) % budget;
@@ -8616,7 +8717,7 @@ var COTE;
         for (const id of route) {
             if (!g.units.includes(unit) || unit.population <= 0)
                 break;
-            if (movementCost(g.tiles[id], g.config) > unit.moves)
+            if (COTE.unitMovementCost(g, unit, g.tiles[id]) > unit.moves)
                 break;
             if (!COTE.move(g, unit, id)) {
                 orderWarning(g, unit, 'The route is temporarily blocked.');
@@ -8634,7 +8735,7 @@ var COTE;
         }
         if (unit.order?.kind === 'move') {
             if (unit.order.destination === unit.tile)
-                unit.order = { kind: 'stay' };
+                unit.order = { kind: g.config.continuous ? 'guard' : 'stay' };
         }
     }
     function resumeMovement(g) {
@@ -8658,7 +8759,7 @@ var COTE;
                 interruptOrder(g, unit, 'A hostile band is nearby. Review this route.');
             else if (route)
                 followRoute(g, unit, route, true);
-            else if (g.explored[unit.order.destination] && !Number.isFinite(movementCost(g.tiles[unit.order.destination], g.config)))
+            else if (g.explored[unit.order.destination] && !Number.isFinite(COTE.unitMovementCost(g, unit, g.tiles[unit.order.destination])))
                 interruptOrder(g, unit, 'The destination is no longer traversable.');
             else
                 orderWarning(g, unit, 'The route is temporarily blocked.');
@@ -8791,7 +8892,7 @@ var COTE;
         const vision = g.config.vision + (COTE.tribeOf(g, u).research.completed.includes('migration') ? g.config.techEffects.migrationVision : 0);
         const frontiers = new Map();
         for (const tile of g.tiles) {
-            if (!g.explored[tile.id] || tile.id === u.tile || COTE.movementCost(tile, g.config) > COTE.movementAllowance(g, u))
+            if (!g.explored[tile.id] || tile.id === u.tile || COTE.unitMovementCost(g, u, tile) > COTE.movementAllowance(g, u))
                 continue;
             const unknown = COTE.radius(tile.id, vision, g.config.width, g.config.height).filter(id => !g.explored[id]).length;
             if (unknown)
@@ -8805,7 +8906,7 @@ var COTE;
         let best, bestScore = -Infinity;
         const need = COTE.unitNeed(g, u), reserves = u.food / need;
         for (const [id, route] of routes) {
-            const tile = g.tiles[id], cost = route.reduce((n, step) => n + COTE.movementCost(g.tiles[step], g.config), 0);
+            const tile = g.tiles[id], cost = route.reduce((n, step) => n + COTE.unitMovementCost(g, u, g.tiles[step]), 0);
             const rationTurns = Math.ceil(cost / COTE.movementAllowance(g, u));
             const sight = g.playerDeposits[id];
             const deposit = sight ? COTE.availableEntryFood(g, sight, g.turn + rationTurns) : 0;
@@ -8826,7 +8927,7 @@ var COTE;
         }
         const wonders = g.playerWonderSeen?.length ?? 0;
         for (const id of best) {
-            if (COTE.movementCost(g.tiles[id], g.config) > u.moves)
+            if (COTE.unitMovementCost(g, u, g.tiles[id]) > u.moves)
                 break;
             const protectedSites = COTE.buildingsLostByMove(g, u, id);
             if (!COTE.revised(g) && protectedSites.length) {
@@ -9018,7 +9119,7 @@ var COTE;
             && !(COTE.controlledUnit(g, attacker) && COTE.controlledUnit(g, defender)) && attacker.attackedTurn !== g.turn
             && COTE.hexDistance(g.tiles[attacker.tile], g.tiles[defender.tile]) <= COTE.attackRange(attacker)
             && (!defender.settlement || !g.config.continuous || !g.units.some(v => v.tile === defender.tile && v.tribeId === defender.tribeId && v.population > 0 && !v.settlement))
-            && combatPermission(g, attacker, defender) !== 'blocked' && attacker.moves >= 1 && Number.isFinite(COTE.movementCost(g.tiles[defender.tile], g.config));
+            && g.tiles[attacker.tile].water === g.tiles[defender.tile].water && combatPermission(g, attacker, defender) !== 'blocked' && attacker.moves >= 1 && Number.isFinite(COTE.unitMovementCost(g, attacker, g.tiles[defender.tile]));
     }
     COTE.canAttack = canAttack;
     function terrainDefenseMultiplier(g, t, attackerTribe) {
@@ -9615,7 +9716,7 @@ var COTE;
         const seen = COTE.historicalSimulation(g) || founder.controlled || g.explored[city.tile] && COTE.controlled(g).some(u => COTE.visibility(g, u).includes(city.tile));
         const rank = (a, b) => b.points - a.points || a.id - b.id;
         COTE.firstCivilisationReward(g, city);
-        g.eraRecord = { turn: g.turn, population: COTE.totalPopulation(g), lineages, cultures: cultureIds.size, nations: nations.length,
+        g.eraRecord = { divergences: g.divergences, turn: g.turn, population: COTE.totalPopulation(g), lineages, cultures: cultureIds.size, nations: nations.length,
             founderId: founder.id, settlementId: city.id, founding: seen ? { nation: founder.name, settlement: city.name ?? 'Settlement', culture: g.cultureGroups[founder.cultureId].name } : undefined,
             politics: nations.filter(t => t.id === observer || lastKnownNation(g, t.id, observer)).map(t => ({ id: t.id, name: t.name, points: COTE.culturePoints(t) })).sort(rank),
             cultural: g.cultureGroups.filter(c => c.id === g.tribes[observer].cultureId || nations.some(t => t.cultureId === c.id && lastKnownNation(g, t.id, observer))).map(c => ({ id: c.id, name: c.name, points: COTE.culturePoints(c) })).sort(rank),
@@ -10275,7 +10376,7 @@ var COTE;
                 break;
             }
             for (const n of COTE.neighbors(id, g.config.width, g.config.height)) {
-                if (dist.has(n) || !known.has(n) || occupied.has(n) || COTE.movementCost(g.tiles[n], g.config) > COTE.movementAllowance(g, u) || sight.has(n) && !COTE.canCrossBorder(g, u, id, n))
+                if (dist.has(n) || !known.has(n) || occupied.has(n) || COTE.unitMovementCost(g, u, g.tiles[n]) > COTE.movementAllowance(g, u) || sight.has(n) && !COTE.canCrossBorder(g, u, id, n))
                     continue;
                 dist.set(n, d + 1);
                 prev.set(n, id);
@@ -10369,7 +10470,7 @@ var COTE;
         const deposits = new Map(t.deposits.map(s => [s.tile, s]));
         const visible = new Set(COTE.visibility(g, t));
         const pressure = COTE.carryingCapacityEnabled(g) && COTE.mobileCivilian(t) ? COTE.migrationPressure(g, t, visible) : undefined;
-        const available = (id) => (!visible.has(id) || !occupied.has(id)) && COTE.movementCost(g.tiles[id], c) <= COTE.movementAllowance(g, t);
+        const available = (id) => (!visible.has(id) || !occupied.has(id)) && COTE.unitMovementCost(g, t, g.tiles[id]) <= COTE.movementAllowance(g, t);
         const queue = [[t.tile]];
         const previous = new Map();
         const distances = new Map([[t.tile, 0]]);
@@ -10409,7 +10510,7 @@ var COTE;
             delete t.migrationGoal;
         const migrate = !anchored && !!g.config.continuous && COTE.mobileCivilian(t) && reserves >= .65 && !aimingToSettle;
         if (!migrate || t.migrationGoal && (g.turn >= t.migrationGoal.until || t.tile === t.migrationGoal.tile
-            || visible.has(t.migrationGoal.tile) && COTE.borderOwner(g, t, t.migrationGoal.tile) !== undefined || COTE.movementCost(g.tiles[t.migrationGoal.tile], c) > allowance))
+            || visible.has(t.migrationGoal.tile) && COTE.borderOwner(g, t, t.migrationGoal.tile) !== undefined || COTE.unitMovementCost(g, t, g.tiles[t.migrationGoal.tile]) > allowance))
             delete t.migrationGoal;
         const migrationGoal = t.migrationGoal?.tile;
         // Search routes through observed terrain. A frontier can score for exploration
@@ -10431,7 +10532,7 @@ var COTE;
                 const usefulCamp = suitableCamp && !!structure && (structure.owner === t.tribeId || COTE.sharedLocalAccess(g, t.tribeId, structure));
                 const shared = !!structure && COTE.sharedLocalAccess(g, t.tribeId, structure) && COTE.conditionFactor(structure) > 0;
                 const frontier = COTE.radius(id, c.vision, c.width, c.height).some(n => !known.has(n));
-                const yieldRatio = tile.foodYield * (g.config.ordinaryFoodMultiplier ?? 1) / need;
+                const yieldRatio = (tile.water && t.boat ? COTE.marineFood(g, tile) : tile.foodYield * (g.config.ordinaryFoodMultiplier ?? 1)) / need;
                 const local = known.has(id) ? tile.features ?? [] : [];
                 const special = reserves >= 1 ? local.reduce((score, f) => score + ({
                     richTimber: t.materials.timber < 15 ? .22 : 0, stone: t.materials.stone < 20 ? .2 : 0,
@@ -10496,7 +10597,7 @@ var COTE;
                 for (const next of adjacent) {
                     if (!known.has(next) || !available(next) || visible.has(next) && !COTE.canCrossBorder(g, t, id, next))
                         continue;
-                    const arrival = distance + COTE.movementCost(g.tiles[next], c);
+                    const arrival = distance + COTE.unitMovementCost(g, t, g.tiles[next]);
                     if (arrival > searchDepth || arrival >= (distances.get(next) ?? Infinity))
                         continue;
                     distances.set(next, arrival);
@@ -10518,7 +10619,7 @@ var COTE;
         let left = t.moves;
         const steps = [];
         for (const id of route.slice(1)) {
-            const cost = COTE.movementCost(g.tiles[id], c);
+            const cost = COTE.unitMovementCost(g, t, g.tiles[id]);
             if (cost > left)
                 break;
             left -= cost;
@@ -10528,6 +10629,10 @@ var COTE;
     }
     COTE.aiRoute = aiRoute;
     function aiAct(g, t, occupied, gathering) {
+        if (g.config.continuous && !t.boat && t.kind === 'hunterGatherers' && t.food >= COTE.unitNeed(g, t) * 1.5 && t.materials.timber >= COTE.boatCost(t, 'canoe') + 5 && COTE.hash(g.seed + ':seafarer:' + t.tribeId) % 3 === 0 && !COTE.boatBlock(g, t, 'canoe')) {
+            COTE.outfitBoat(g, t, 'canoe');
+            return;
+        }
         for (const id of COTE.gatheringRoute(g, t) ?? aiRoute(g, t, occupied, gathering)) {
             if (!COTE.canMove(g, t, id))
                 break;
@@ -10854,7 +10959,7 @@ var COTE;
         requireSave(g.legendNotices === undefined || Array.isArray(g.legendNotices) && g.legendNotices.every(n => n === 'greatCity' || n === 'awakening' || Object.prototype.hasOwnProperty.call(COTE.legendCatalogue, n)));
         if (g.eraRecord) {
             const era = g.eraRecord;
-            requireSave(g.config.continuous && integer(era.turn, 1, g.turn) && integer(era.population)
+            requireSave(g.config.continuous && integer(era.turn, 1, g.turn) && integer(era.population) && (era.divergences === undefined || integer(era.divergences, 0, g.divergences))
                 && g.tribes[era.founderId] && typeof era.announced === 'boolean' && Array.isArray(era.politics) && Array.isArray(era.cultural));
         }
         requireSave(Object.values(g.tribes).every(t => t.government === undefined || ['tribal', 'monarchy', 'republic'].includes(t.government)));
@@ -10948,7 +11053,7 @@ var COTE;
                 && (t.parentId === null || integer(t.parentId, 1, t.id - 1)) && integer(t.legacy) && validScore(t.populationScore)));
         requireSave(g.units.every(t => t && integer(t.id, 1, g.nextUnitId - 1) && integer(t.tribeId, 1, g.nextTribeId - 1)
             && g.tribes[t.tribeId] && (t.kind === 'hunterGatherers' || COTE.farmersActive(g) && t.kind === 'pastoralBand' || COTE.farmersActive(g) && (t.kind === 'settlement' && !!t.settlement || COTE.isMilitary(t))) && t.combatManpower === null
-            && tileId(t.tile) && (!g.tiles[t.tile].water || g.tiles[t.tile].iceBridge && !t.settlement)
+            && tileId(t.tile) && (t.boat === undefined || ['canoe', 'coastal'].includes(t.boat)) && (!g.tiles[t.tile].water || g.tiles[t.tile].iceBridge && !t.settlement || Number.isFinite(COTE.unitMovementCost(g, t, g.tiles[t.tile])))
             && integer(t.population, pendingFoundingTurn ? 0 : 1) && integer(t.food) && (t.population > 0 || t.food === 0)
             && (t.guardSight === undefined || Array.isArray(t.guardSight) && t.guardSight.every(k => /^w?\d+:\d+$/.test(k)))
             && (t.ordersSatisfiedTurn === undefined || integer(t.ordersSatisfiedTurn, 1, g.turn))
@@ -11252,15 +11357,15 @@ var COTE;
                         return !rest.length && host !== guest && !!g.tribes[host] && !!g.tribes[guest] && accessKinds.includes(value);
                     }));
             if (g.claims)
-                requireSave(Object.entries(g.claims).every(([tile, city]) => integer(+tile, 0, g.tiles.length - 1) && !g.tiles[+tile].water
+                requireSave(Object.entries(g.claims).every(([tile, city]) => integer(+tile, 0, g.tiles.length - 1) && (!g.tiles[+tile].water || g.config.continuous && COTE.coastalWater(g.tiles[+tile]))
                     && g.units.some(u => u.id === city && u.settlement && u.population > 0)));
             requireSave(g.units.every(u => !u.migrationGoal || integer(u.migrationGoal.tile, 0, g.tiles.length - 1) && integer(u.migrationGoal.until)));
             requireSave(g.units.every(({ settlement: s }) => !s || ((!s.activity || ['building', 'recruitment', 'district', 'improvement', 'band', 'food', 'science', 'wealth'].includes(s.activity))
                 && (s.bandWork === undefined || integer(s.bandWork, 1, 12))
                 && (!s.improvement || ['herd', 'obsidian', 'tower', 'hunting', 'fishing', 'cache'].includes(s.improvement.kind)
                     && integer(s.improvement.tile, 0, g.tiles.length - 1) && integer(s.improvement.work, 1, 10000)))));
-            requireSave(!g.districts || Object.entries(g.districts).every(([id, d]) => integer(+id, 0, g.tiles.length - 1) && !g.tiles[+id].water
-                && g.units.some(u => u.id === d.city && u.settlement) && ['farm', 'homes', 'lumber', 'quarry', 'orchard', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks'].includes(d.kind) && integer(d.condition, 0, 100) && integer(d.work, 0, 10000)));
+            requireSave(!g.districts || Object.entries(g.districts).every(([id, d]) => integer(+id, 0, g.tiles.length - 1) && (g.tiles[+id].water ? g.config.continuous && COTE.coastalWater(g.tiles[+id]) && ['fishery', 'shellfishery'].includes(d.kind) : !['fishery', 'shellfishery'].includes(d.kind))
+                && g.units.some(u => u.id === d.city && u.settlement) && ['farm', 'homes', 'lumber', 'quarry', 'orchard', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks', 'fishery', 'shellfishery'].includes(d.kind) && integer(d.condition, 0, 100) && integer(d.work, 0, 10000)));
             requireSave(!g.herds || Object.entries(g.herds).every(([id, h]) => integer(+id, 0, g.tiles.length - 1) && !g.tiles[+id].water
                 && ['sheep', 'cattle', 'horses'].includes(h.kind) && (h.owner === null || !!g.tribes[h.owner]) && integer(h.stock, 0, 18)));
             if (g.goldMinted !== undefined || g.goldSpent !== undefined)
@@ -11349,7 +11454,7 @@ var COTE;
     COTE.blocksMobile = blocksMobile;
     function canMove(g, t, id) {
         return !g.campaign.ended && !t.construction && COTE.neighbors(t.tile, g.config.width, g.config.height).includes(id)
-            && COTE.canCrossBorder(g, t, t.tile, id) && COTE.movementCost(g.tiles[id], g.config) <= t.moves && !g.units.some(x => x.tile === id && blocksMobile(g, t, x));
+            && COTE.canCrossBorder(g, t, t.tile, id) && COTE.unitMovementCost(g, t, g.tiles[id]) <= t.moves && !g.units.some(x => x.tile === id && blocksMobile(g, t, x));
     }
     COTE.canMove = canMove;
     function recordStep(g, t, id) {
@@ -11367,7 +11472,7 @@ var COTE;
     }
     COTE.recordStep = recordStep;
     function advance(g, t, id) {
-        t.moves -= COTE.movementCost(g.tiles[id], g.config);
+        t.moves -= COTE.unitMovementCost(g, t, g.tiles[id]);
         recordStep(g, t, id);
     }
     COTE.advance = advance;
@@ -11389,7 +11494,7 @@ var COTE;
     COTE.bandBirths = bandBirths;
     function divide(g, t, occupied) {
         const c = g.config;
-        if (g.campaign.ended || t.population < (t.kind === 'pastoralBand' ? 1000 : c.splitAt) || t.food < Math.ceil(COTE.foodNeed(t.population, c) * .35))
+        if (g.tiles[t.tile].water || g.campaign.ended || t.population < (t.kind === 'pastoralBand' ? 1000 : c.splitAt) || t.food < Math.ceil(COTE.foodNeed(t.population, c) * .35))
             return;
         const parent = Math.round(t.population * c.parentShare), childPop = t.population - parent;
         if (parent < 1 || childPop < 1)
@@ -11807,6 +11912,96 @@ var COTE;
 })(COTE || (COTE = {}));
 var COTE;
 (function (COTE) {
+    function drawMarineDistrict(c, x, y, size, shellfish) {
+        if (!shellfish)
+            drawBoat(c, x - size * .13, y - size * .12, size * .65, '#d4bd84', false);
+        c.save();
+        c.translate(x, y);
+        c.scale(size / 24, size / 24);
+        c.strokeStyle = '#bfa47b';
+        c.lineWidth = 1.4;
+        const left = shellfish ? -9 : -1;
+        for (let i = 0; i < 3; i++) {
+            const a = left + i * 4;
+            c.beginPath();
+            c.moveTo(a, -4);
+            c.lineTo(a, 8);
+            c.stroke();
+        }
+        c.strokeStyle = '#c8bd9b';
+        c.lineWidth = .9;
+        c.beginPath();
+        c.moveTo(left, -1);
+        c.lineTo(left + 8, -1);
+        c.moveTo(left, 4);
+        c.lineTo(left + 8, 4);
+        c.stroke();
+        if (shellfish) {
+            c.fillStyle = '#ebd3ab';
+            for (let i = 0; i < 3; i++) {
+                c.beginPath();
+                c.ellipse(left + 2 + i * 3, 8, 1.7, 2.2, 0, 0, Math.PI * 2);
+                c.fill();
+            }
+        }
+        else {
+            c.strokeStyle = '#d5c7a1';
+            c.beginPath();
+            c.moveTo(left, 0);
+            c.lineTo(left + 8, 4);
+            c.moveTo(left + 8, 0);
+            c.lineTo(left, 4);
+            c.stroke();
+        }
+        c.restore();
+    }
+    COTE.drawMarineDistrict = drawMarineDistrict;
+    function drawBoat(c, x, y, size, color, sail) {
+        c.save();
+        c.translate(x, y);
+        c.scale(size / 24, size / 24);
+        c.lineWidth = 1.1;
+        c.strokeStyle = '#30291f';
+        c.fillStyle = '#ad8054';
+        c.beginPath();
+        c.moveTo(-13, 1);
+        c.quadraticCurveTo(-7, 12, 8, 8);
+        c.lineTo(14, -2);
+        c.quadraticCurveTo(0, 4, -13, 1);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        if (sail) {
+            c.strokeStyle = '#57432e';
+            c.beginPath();
+            c.moveTo(0, 4);
+            c.lineTo(0, -14);
+            c.stroke();
+            c.fillStyle = '#e1d1a3';
+            c.beginPath();
+            c.moveTo(1, -13);
+            c.lineTo(10, -1);
+            c.lineTo(1, -1);
+            c.closePath();
+            c.fill();
+            c.stroke();
+        }
+        else {
+            c.strokeStyle = '#e2c18c';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(-5, -8);
+            c.lineTo(6, 9);
+            c.stroke();
+        }
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(0, 10, 12, 3, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+    }
+    COTE.drawBoat = drawBoat;
     function drawBurialCairn(ctx, x, y, size) {
         ctx.save();
         ctx.translate(x, y);
@@ -12675,7 +12870,7 @@ var COTE;
                     const t = g.tiles[r * g.config.width + q], { x, y } = this.screen(t.id);
                     shown.push(t);
                     this.hex(x, y, s + .25);
-                    c.fillStyle = g.explored[t.id] ? (t.iceBridge && !COTE.farmersActive(g) ? '#a4c8d5' : COTE.terrainColors[t.terrain]) : '#253b43';
+                    c.fillStyle = g.explored[t.id] ? (t.iceBridge && !COTE.farmersActive(g) ? '#a4c8d5' : COTE.mapTerrainColor(t)) : '#253b43';
                     c.fill();
                     c.strokeStyle = g.explored[t.id] ? '#253a384d' : '#36515a65';
                     c.lineWidth = .7;
@@ -12799,6 +12994,8 @@ var COTE;
                             COTE.drawQuarry(c, x, y - s * .20, s);
                         else if (district.kind === 'homes')
                             COTE.drawResidentialDistrict(c, x, y - s * .20, s);
+                        else if (district.kind === 'fishery' || district.kind === 'shellfishery')
+                            COTE.drawMarineDistrict(c, x, y - s * .2, s, district.kind === 'shellfishery');
                         else
                             COTE.drawSpecialtyDistrict(c, district.kind, x, y - s * .20, s);
                     }
@@ -12806,6 +13003,31 @@ var COTE;
                         COTE.drawHerdImprovement(c, herd.kind, x + s * .02, y + s * .02, s * .92);
                     if (extraction?.owner != null && visible.has(t.id))
                         COTE.drawObsidianExtraction(c, x + s * .02, y + s * .01, s * .90);
+                }
+                if (g.explored[t.id] && t.water && s >= 17 && !g.districts?.[t.id] && COTE.marineResources(g, t).length) {
+                    c.save();
+                    c.fillStyle = '#b6d2c9';
+                    c.strokeStyle = '#243f50';
+                    c.lineWidth = .7;
+                    c.beginPath();
+                    c.ellipse(x, y - s * .14, s * .20, s * .075, 0, 0, Math.PI * 2);
+                    c.fill();
+                    c.stroke();
+                    c.beginPath();
+                    c.moveTo(x - s * .15, y - s * .14);
+                    c.lineTo(x - s * .29, y - s * .25);
+                    c.lineTo(x - s * .29, y - s * .03);
+                    c.closePath();
+                    c.fill();
+                    c.stroke();
+                    if (COTE.marineResources(g, t).includes('Shellfish')) {
+                        c.fillStyle = '#e0c29a';
+                        c.beginPath();
+                        c.arc(x + s * .31, y + s * .1, s * .10, 0, Math.PI * 2);
+                        c.fill();
+                        c.stroke();
+                    }
+                    c.restore();
                 }
                 if (!g.explored[t.id])
                     continue;
@@ -13029,6 +13251,8 @@ var COTE;
                         c.stroke();
                     }
                 }
+                else if (unit.boat && g.tiles[unit.tile].water)
+                    COTE.drawBoat(c, x, y, s, g.cultureGroups[tribe.cultureId].color, unit.boat === 'coastal');
                 else if (COTE.isMilitary(unit) || unit.kind === 'pastoralBand')
                     COTE.drawMilitary(c, x, y, garrison ? s * .68 : s, g.cultureGroups[tribe.cultureId].color, state, unit.kind);
                 else
@@ -13864,7 +14088,7 @@ var COTE;
             return awaitingIntro || COTE.serialize(game) === savedSnapshot ||
                 window.confirm('Replace this campaign and discard unsaved progress?');
         }
-        let activeId = game.playerUnitId, unitSelected = true, picking = false, pendingAttack;
+        let activeId = game.playerUnitId, unitSelected = true, picking = false, pendingAttack, pendingHunt;
         view.selected = COTE.player(game).tile;
         const status = (s) => { $('status').textContent = s; };
         const active = () => COTE.controlled(game).find(t => t.id === activeId) ?? COTE.controlled(game)[0];
@@ -14044,8 +14268,8 @@ var COTE;
                 const material = COTE.terrainMaterials(game, tile);
                 const site = visible.has(tile.id) ? COTE.observeDeposit(tile, game.turn) : game.playerDeposits[tile.id];
                 c.fillStyle = miniMode.value === 'resource'
-                    ? site ? site.food > 0 ? '#f4c778' : '#957e59' : material.timber ? '#69956a' : material.stone ? '#99a8b4' : COTE.terrainColors[tile.terrain]
-                    : COTE.terrainColors[tile.terrain];
+                    ? site ? site.food > 0 ? '#f4c778' : '#957e59' : material.timber ? '#69956a' : material.stone ? '#99a8b4' : COTE.mapTerrainColor(tile)
+                    : COTE.mapTerrainColor(tile);
                 c.fillRect((tile.q + .5 * (tile.r & 1)) * dx, tile.r * dy, dx + .3, dy + .3);
             }
             if (['political', 'culture'].includes(miniMode.value)) {
@@ -14302,6 +14526,7 @@ var COTE;
             const state = group.cultural, head = state.head === null ? null : game.tribes[state.head];
             const current = COTE.influences(game, group);
             body.replaceChildren(picker, heading, line(`Cultural Head · ${head?.name ?? 'No surviving member'}`), line(`${num(COTE.culturePoints(group))} lifetime · ${num(COTE.treasury(group))} available · ${num(state.spent)} spent`), line(`${num(COTE.culturePopulation(game, group.id))} people · ${num(group.populationScore.peak)} peak · ${current.length} living tribes`));
+            body.append(line(`Cultural divergences worldwide: ${game.divergences} · ${COTE.farmersActive(game) ? 'Hunter-Gatherer: ' + (game.eraRecord?.divergences ?? 'not recorded') + ' · Stone Age: ' + (game.eraRecord?.divergences === undefined ? 'not recorded' : game.divergences - game.eraRecord.divergences) : 'Hunter-Gatherer: ' + game.divergences}`));
             if (state.ancestor !== null) {
                 const chain = [group.name];
                 for (let id = state.ancestor; id !== null; id = game.cultureGroups[id].cultural.ancestor)
@@ -14340,7 +14565,7 @@ var COTE;
             if (group.id === game.playerCultureId)
                 body.append(line(`Cultural achievements · ${game.campaign.completed.length} completed`));
             if (own && group.id === own.cultureId && COTE.tribePopulation(game, own.id) > 0) {
-                const isolation = game.isolation?.[own.id], benchmark = game.config.divergence.isolationTurns ?? 200;
+                const isolation = game.isolation?.[own.id], benchmark = COTE.divergenceInterval(game);
                 body.append(line(`Cultural isolation · ${Math.round(100 * (isolation?.progress ?? 0) / benchmark)} / 100`), line(isolation?.connected === false ? 'Separated from the ancestral network by travel barriers or distance.' : 'Connected through traversable routes or recent cultural contact.'));
                 if (isolation) {
                     const knownMembers = isolation.region.filter(id => id === own.id || COTE.relationship(game, own.id, id)).map(id => game.tribes[id].name);
@@ -15020,16 +15245,13 @@ var COTE;
             const available = t ? COTE.movementPaths(game, t) : new Map();
             const canOrder = !!t && !t.settlement && !game.campaign.ended;
             $('move').disabled = !canOrder || !!t?.construction;
-            $('stay').disabled = !canOrder;
             $('cancel-order').disabled = !canOrder || !order;
-            const moving = picking || order?.kind === 'move', staying = !picking && order?.kind === 'stay';
+            const moving = picking || order?.kind === 'move';
             $('move').classList.toggle('active', moving);
-            $('stay').classList.toggle('active', staying);
             $('move').setAttribute('aria-pressed', String(moving));
-            $('stay').setAttribute('aria-pressed', String(staying));
             $('order-state').textContent = t?.settlement ? 'Permanent settlement' : game.campaign.ended ? 'Campaign complete' : !t ? 'Observer mode' : picking ? 'Select a destination'
                 : !order ? plan.routes.has(t.id) ? 'Actions complete for this turn' : 'Awaiting orders' : order.kind === 'build' ? `Constructing ${game.config.buildings[t.construction.kind].name} · ${t.construction.remaining} turns` : order.kind === 'attack' ? 'Confirm a new attack'
-                    : !plan.routes.has(t.id) ? 'Route blocked' : order.kind === 'stay' ? 'Gathering resources' : order.kind === 'guard' ? 'Guarding' : order.kind === 'explore' ? 'Exploring'
+                    : !plan.routes.has(t.id) ? 'Route blocked' : order.kind === 'stay' ? 'Holding position' : order.kind === 'guard' ? 'Guarding' : order.kind === 'explore' ? 'Exploring'
                         : `Travelling to hex ${game.tiles[order.destination].q + 1}, ${game.tiles[order.destination].r + 1}`;
             $('move').hidden = !canOrder;
             $('move').title = 'Choose a destination anywhere on the map. The unit will travel as far as it can each turn.';
@@ -15056,13 +15278,10 @@ var COTE;
                 $('selected-hex').setAttribute('open', '');
                 refresh();
             } };
-            $('stay').hidden = !canOrder;
-            $('stay').disabled = !canOrder || !!t?.construction;
-            $('stay').title = t?.construction ? 'Construction already supplies a standing order' : 'Remain on this hex';
             $('cancel-order').hidden = !canOrder || !order;
             $('order-notice').textContent = t ? game.notices[t.id] ?? '' : '';
             $('move-options').hidden = !picking;
-            destinationSelect.replaceChildren(new Option('Choose a destination', ''), ...[...available].map(([id, route]) => new Option(`Hex ${game.tiles[id].q + 1}, ${game.tiles[id].r + 1} · ${route.reduce((sum, step) => sum + COTE.movementCost(game.tiles[step], game.config), 0)} MP`, String(id))));
+            destinationSelect.replaceChildren(new Option('Choose a destination', ''), ...[...available].map(([id, route]) => new Option(`Hex ${game.tiles[id].q + 1}, ${game.tiles[id].r + 1} · ${route.reduce((sum, step) => sum + (t ? COTE.unitMovementCost(game, t, game.tiles[step]) : COTE.movementCost(game.tiles[step], game.config)), 0)} MP`, String(id))));
             $('end-turn').disabled = game.campaign.ended || !!game.takenCity || decisions.length > 0;
             $('turn-blockers').textContent = decisions.length
                 ? `${decisions.length} required ${decisions.length === 1 ? 'decision' : 'decisions'} · ${[...new Set(decisions.map(d => d.label))].join(' · ')}` : '';
@@ -15081,7 +15300,7 @@ var COTE;
             view.attackTarget = -1;
             view.reachable = unitSelected && t && !game.campaign.ended ? new Set(available.keys()) : new Set();
             const selected = game.tiles[view.selected], known = selected && game.explored[selected.id];
-            $('tile-title').textContent = known ? selected.iceBridge && !COTE.farmersActive(game) ? 'Temporary ice bridge' : selected.pass ? 'Mountain pass' : selected.terrain[0].toUpperCase() + selected.terrain.slice(1) : 'Unexplored land';
+            $('tile-title').textContent = known ? selected.iceBridge && !COTE.farmersActive(game) ? 'Temporary ice bridge' : selected.pass ? 'Mountain pass' : selected.water ? COTE.marineTerrainName(selected) : selected.terrain[0].toUpperCase() + selected.terrain.slice(1) : 'Unexplored land';
             $('coords').textContent = selected ? `Hex ${selected.q + 1}, ${selected.r + 1}` : 'Select a hex';
             if (t) {
                 const tile = game.tiles[t.tile], owner = COTE.tribeOf(game, t), production = COTE.localFood(game, t, tile);
@@ -15089,7 +15308,7 @@ var COTE;
             }
             else
                 $('modifier-breakdown').textContent = '';
-            $('tile-food').textContent = known ? `${num(selected.foodYield)} per turn` : '—';
+            $('tile-food').textContent = known ? `${num(selected.water ? COTE.marineFood(game, selected) : selected.foodYield)} per turn${selected.water ? ' with boats' : ''}` : '—';
             const depositVisible = !!selected && visible.has(selected.id);
             const site = selected && (depositVisible ? COTE.observeDeposit(selected, game.turn) : game.playerDeposits[selected.id]);
             $('tile-deposit').textContent = site
@@ -15108,8 +15327,8 @@ var COTE;
             const extraction = selected && visible.has(selected.id) ? game.obsidianSites?.[selected.id] : undefined;
             const herd = known ? game.herds?.[selected.id] : undefined;
             const resourceLabel = herd ? ' · ' + herd.kind + ' · Requires Seasonal Herding' + (visible.has(selected.id) && herd.owner !== null ? ' · Improved' : '') : '';
-            $('tile-resources').textContent = extraction ? (extraction.demolished ? 'Natural Obsidian deposit · Mine removed · ' + extraction.stock + ' remaining' : 'Obsidian extraction · ' + (extraction.owner === null ? 'Abandoned' : game.tribes[extraction.owner].name) + ' · ' + extraction.stock + ' remaining · up to 2 per turn') : known ? ([...selected.resources, COTE.feature(selected, 'obsidian') ? 'Obsidian · requires Obsidian Working' : ''].filter(Boolean).join(' · ') + resourceLabel || 'None known') : '—';
-            const cost = known ? COTE.movementCost(selected, game.config) : Infinity;
+            $('tile-resources').textContent = extraction ? (extraction.demolished ? 'Natural Obsidian deposit · Mine removed · ' + extraction.stock + ' remaining' : 'Obsidian extraction · ' + (extraction.owner === null ? 'Abandoned' : game.tribes[extraction.owner].name) + ' · ' + extraction.stock + ' remaining · up to 2 per turn') : known ? ([...new Set([...selected.resources, ...COTE.marineResources(game, selected)]), COTE.feature(selected, 'obsidian') ? 'Obsidian · requires Obsidian Working' : ''].filter(Boolean).join(' · ') + resourceLabel || 'None known') : '—';
+            const cost = known ? (t ? COTE.unitMovementCost(game, t, selected) : COTE.movementCost(selected, game.config)) : Infinity;
             $('tile-detail').textContent = known ? `${game.origin?.tile === selected.id ? 'Garden of Eden · Shared founding region · ' : ''}${COTE.terrainProductionText(game, selected, visible.has(selected.id))} · ${selected.river ? 'River · ' : ''}${selected.iceBridge && !COTE.farmersActive(game) ? 'Crossing closes when civilization begins · ' : ''}${Number.isFinite(cost) ? cost + ' MP' : 'Impassable'} · Fertility ${Math.round(selected.fertility * 100)}%${COTE.farmersActive(game) && COTE.agriculturalLand(selected) ? selected.river ? ' · Irrigable floodplain' : ' · Cultivable land' : ''} · Elevation ${Math.round(selected.elevation * 100)}%` : 'Explore nearby land to reveal it.';
             $('tile-title').title = $('tile-detail').textContent + ' · ' + $('deposit-estimate').textContent;
             $('tile-detail').hidden = true;
@@ -15208,7 +15427,7 @@ var COTE;
             const hunt = $('hunt-selected');
             hunt.hidden = !t || !animal;
             hunt.disabled = !t || !animal || !COTE.canHunt(game, t, animal);
-            hunt.title = hunt.disabled ? 'Requires visible wildlife within one hex, movement, and an unused attack' : 'Preview hunt';
+            hunt.title = hunt.disabled ? 'Requires visible wildlife within attack range, movement, and an unused attack' : 'Preview hunt';
             $('tile-wildlife').textContent = animal ? `${COTE.wildlifeKinds[animal.kind].name} · ${COTE.wildlifeKinds[animal.kind].behavior} · Strength ${num(COTE.wildlifeKinds[animal.kind].strength * animal.vitality / 100)}` : '';
             const lineageCombat = occupant ? Math.round((COTE.lineageModifiers(game, COTE.tribeOf(game, occupant)).combat - 1) * 100) : 0;
             $('occupant').title = lineageCombat ? 'Lineage combat strength ' + (lineageCombat > 0 ? '+' : '') + lineageCombat + '%' : '';
@@ -15402,9 +15621,9 @@ var COTE;
             const units = COTE.controlled(game), cities = units.filter(u => u.settlement), military = units.filter(COTE.isMilitary);
             const sum = (units, get) => units.reduce((n, u) => n + get(u), 0);
             const population = sum(units, u => u.population), soldiers = sum(military, u => u.population);
-            const settled = sum(cities, u => u.population), treasury = COTE.treasuryOf(t), accounts = COTE.commerceOf(t);
+            const treasury = COTE.treasuryOf(t), accounts = COTE.commerceOf(t);
             const culture = game.cultureGroups[t.cultureId].cultural;
-            panel.replaceChildren(line(`${t.name} · ${COTE.governmentOf(t)} · ${COTE.politicalTraits(game, t).join(' · ') || 'Tribal society'} · ${population} people · ${population - soldiers} civilians · ${soldiers} soldiers`), line(`${settled} settled civilians · ${population - soldiers - settled} mobile civilians`), line(`Stores · ${sum(units, u => u.food)} Food · ${sum(units, u => u.materials.timber)} Timber · ${sum(units, u => u.materials.stone)} Stone`), line(`City Food last turn · ${sum(cities, u => u.settlement.produced)} produced · ${sum(cities, u => u.settlement.consumed)} consumed · mobile ration requirement ${sum(units.filter(u => !u.settlement), u => COTE.unitNeed(game, u))}`), line(`Progression · ${t.research.points} Science banked · ${culture.traditions.length} cultural traditions · ${t.religion.points} Religious Points · ${COTE.tribalFaith(game, t)?.doctrine ?? 'no doctrine'}`));
+            panel.replaceChildren(line(`${t.name} · ${COTE.governmentOf(t)} · ${COTE.politicalTraits(game, t).join(' · ') || 'Tribal society'} · ${population} people · ${population - soldiers} civilians · ${soldiers} soldiers`), line(`Stores · ${sum(units, u => u.food)} Food · ${sum(units, u => u.materials.timber)} Timber · ${sum(units, u => u.materials.stone)} Stone`), line(`City Food last turn · ${sum(cities, u => u.settlement.produced)} produced · ${sum(cities, u => u.settlement.consumed)} consumed`), line(`Progression · ${t.research.points} Science banked · ${culture.traditions.length} cultural traditions · ${t.religion.points} Religious Points · ${COTE.tribalFaith(game, t)?.doctrine ?? 'no doctrine'}`));
             if (!COTE.economy(game)) {
                 if (game.config.continuous)
                     panel.append(line(`Luxury Goods · ${accounts.available.luxury}/120`));
@@ -15446,6 +15665,10 @@ var COTE;
                 };
                 return b;
             };
+            if (game.config.continuous && !unit.settlement && unit.kind !== 'pastoralBand' && !COTE.isChariot(unit)) {
+                const kind = unit.boat ? 'coastal' : 'canoe';
+                panel.append(line(unit.boat ? 'Equipped: ' + (unit.boat === 'canoe' ? 'Dugout canoes' : 'Coastal boats') : 'No boats equipped'), add((unit.boat ? 'Upgrade coastal boats' : 'Equip dugout canoes') + ' · ' + COTE.boatCost(unit, kind) + ' Timber', () => COTE.outfitBoat(game, unit, kind), COTE.boatBlock(game, unit, kind)));
+            }
             if (!COTE.farmersActive(game)) {
                 if (COTE.tribeOf(game, unit).research.completed.includes('sedentary'))
                     panel.append(add('Found first permanent settlement', () => foundAndName(unit), COTE.settlementBlock(game, unit)));
@@ -15695,7 +15918,7 @@ var COTE;
                     if (removal)
                         body.append(removal);
                     const replacement = () => !game.districts?.[target] && !game.buildings[target] || window.confirm('Replace existing improvement? Its output will be lost.');
-                    for (const kind of ['farm', 'homes', 'lumber', 'quarry', 'orchard', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks']) {
+                    for (const kind of ['farm', 'homes', 'lumber', 'quarry', 'orchard', 'herbalGarden', 'pigmentWorks', 'clayPit', 'saltWorks', 'fishery', 'shellfishery']) {
                         const c = COTE.districtCost(kind), why = COTE.districtUnlock(game, u, kind) || (!COTE.districtSites(game, u, kind).includes(target) ? 'Unsuitable tile' : !purchase && COTE.cityDistricts(game, u).some(([, d]) => d.work > 0) ? 'District project in progress' : u.materials.stone < c.stone || (!purchase && u.materials.timber < c.timber) ? 'Insufficient materials' : purchase && COTE.treasuryOf(COTE.tribeOf(game, u)).gold < c.gold ? 'Insufficient Gold' : '');
                         item(COTE.districtLabel(kind) + ' · ' + (purchase ? c.gold + ' Gold' : turns(c.work)), `${c.timber} Timber, ${c.stone} Stone · ${COTE.districtBenefitText(game, u, target, kind)}`, why, () => replacement() && COTE.buildDistrict(game, u, kind, target, purchase));
                     }
@@ -16305,15 +16528,16 @@ var COTE;
                 return;
             }
             const spec = COTE.wildlifeKinds[animal.kind];
-            if (!window.confirm(`Hunt ${spec.name}? Band strength ${num(COTE.combatStrength(game, band, false))}; wildlife strength ${num(spec.strength * animal.vitality / 100)}. Hunting spends remaining movement and can cause casualties.`))
-                return;
-            COTE.huntWildlife(game, band, animal);
-            refresh();
-            status(game.pendingCombat?.slice(-1)[0] ?? 'Hunt resolved.');
-            openPendingEvent();
+            pendingAttack = undefined;
+            pendingHunt = animal;
+            $('battle-heading').textContent = 'Confirm attack on ' + spec.name;
+            const factors = COTE.combatBreakdown(game, band, false), ranged = COTE.hexDistance(game.tiles[band.tile], game.tiles[animal.tile]) > 1;
+            $('battle-details').textContent = `Attack ${spec.name} with ${num(COTE.warriors(band, game.config))} warriors? Attack strength ${factors.strength.toFixed(1)} vs beast strength ${(spec.strength * animal.vitality / 100).toFixed(1)} · ${animal.vitality}% vitality. Uses remaining movement.`;
+            $('battle-details').append(line(`Supplies ×${factors.readiness.toFixed(2)} · culture and faith ×${factors.societal.toFixed(2)} · technology ×${factors.technology.toFixed(2)} · experience ×${factors.veteran.toFixed(2)}.`), line(ranged ? 'Ranged volley: no attacker casualties.' : 'Close combat can cause casualties. Successful hunts yield resources.'));
+            battleDialog.showModal();
         }
         $('hunt-selected').onclick = () => {
-            const band = active(), animal = band && COTE.visibleWildlife(game, band, 1).find(a => a.tile === view.selected);
+            const band = active(), animal = band && COTE.visibleWildlife(game, band, COTE.attackRange(band)).find(a => a.tile === view.selected);
             if (animal)
                 confirmHunt(animal);
         };
@@ -16324,6 +16548,8 @@ var COTE;
                 return;
             }
             pendingAttack = target;
+            pendingHunt = undefined;
+            $('battle-heading').textContent = 'Confirm attack';
             const r = COTE.relationship(game, t.tribeId, target.tribeId);
             const warning = (r && (r.defense || COTE.nonAggression(game, r)) ? ' This attack breaks an existing pact.' : '') + COTE.infrastructureBreachWarning(game, t.tribeId, target.tribeId);
             const range = COTE.attackRange(t);
@@ -16348,9 +16574,19 @@ var COTE;
         };
         $('cancel-attack').onclick = () => battleDialog.close();
         $('confirm-attack').onclick = () => {
-            const target = pendingAttack;
+            const target = pendingAttack, animal = pendingHunt;
+            pendingAttack = undefined;
+            pendingHunt = undefined;
             battleDialog.close();
-            if (target)
+            if (animal) {
+                const band = active();
+                if (band && COTE.huntWildlife(game, band, animal)) {
+                    refresh();
+                    status(game.pendingCombat?.slice(-1)[0] ?? 'Hunt resolved.');
+                    openPendingEvent();
+                }
+            }
+            else if (target)
                 assign({ kind: 'attack', target: target.id });
         };
         $('cancel-order').onclick = () => {
@@ -16461,7 +16697,6 @@ var COTE;
             }
         });
         $('move').onclick = () => { picking = !picking; refresh(); status(picking ? 'Select any destination on the map.' : 'Destination selection closed.'); };
-        $('stay').onclick = () => assign({ kind: 'stay' });
         $('explore').onclick = () => assign({ kind: 'explore' });
         $('guard').onclick = () => assign({ kind: 'guard' });
         destinationSelect.onchange = () => { if (destinationSelect.value)
