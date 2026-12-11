@@ -353,7 +353,7 @@ var COTE;
         g.ledger.materialSpent.stone += 5;
         COTE.noteNationalFlow(g, u.tribeId, 'timber', 'consumption', 6);
         COTE.noteNationalFlow(g, u.tribeId, 'stone', 'consumption', 5);
-        (g.obsidianSites ?? (g.obsidianSites = {}))[u.tile] = old ? { ...old, owner: u.tribeId } : { owner: u.tribeId, originalOwner: u.tribeId, stock: COTE.obsidianReserve(g, u.tile), produced: 0 };
+        (g.obsidianSites ?? (g.obsidianSites = {}))[u.tile] = old ? { ...old, owner: u.tribeId, demolished: false } : { owner: u.tribeId, originalOwner: u.tribeId, stock: COTE.obsidianReserve(g, u.tile), produced: 0 };
         return true;
     }
     COTE.openObsidianSite = openObsidianSite;
@@ -1268,7 +1268,7 @@ var COTE;
             mine.originalOwner ?? (mine.originalOwner = mine.owner);
         const former = new Set();
         for (const site of [structure, herd, mine, post]) {
-            if (!site || site.owner === owner || (site === herd && site.owner === null))
+            if (!site || site.owner === owner || (site === herd && site.owner === null) || (site === mine && mine?.demolished))
                 continue;
             if (site.owner !== null)
                 former.add(site.owner);
@@ -1450,7 +1450,7 @@ var COTE;
         if (kind === 'herd')
             return !!g.herds?.[tile] && g.herds[tile].owner === null && !g.obsidianSites?.[tile] && t.research.completed.includes('herding');
         if (kind === 'obsidian')
-            return !!COTE.feature(map, 'obsidian') && !g.obsidianSites?.[tile] && g.herds?.[tile]?.owner == null && t.research.completed.includes('obsidianWork');
+            return !!COTE.feature(map, 'obsidian') && (!g.obsidianSites?.[tile] || g.obsidianSites[tile].demolished === true && g.obsidianSites[tile].stock > 0) && g.herds?.[tile]?.owner == null && t.research.completed.includes('obsidianWork');
         if (g.obsidianSites?.[tile] || g.herds?.[tile]?.owner != null || COTE.buildingUnlock(g, t, kind))
             return false;
         if (kind === 'hunting')
@@ -1467,8 +1467,10 @@ var COTE;
             g.herds[tile].owner = u.tribeId;
             (_a = g.herds[tile]).originalOwner ?? (_a.originalOwner = u.tribeId);
         }
-        else if (kind === 'obsidian')
-            (g.obsidianSites ?? (g.obsidianSites = {}))[tile] = { owner: u.tribeId, originalOwner: u.tribeId, stock: COTE.obsidianReserve(g, tile), produced: 0 };
+        else if (kind === 'obsidian') {
+            const old = g.obsidianSites?.[tile];
+            (g.obsidianSites ?? (g.obsidianSites = {}))[tile] = old ? { ...old, owner: u.tribeId, demolished: false } : { owner: u.tribeId, originalOwner: u.tribeId, stock: COTE.obsidianReserve(g, tile), produced: 0 };
+        }
         else
             g.buildings[tile] = { kind, tile, builder: u.tribeId, owner: u.tribeId, originCulture: COTE.tribeOf(g, u).cultureId, food: 0, condition: 100, lastOccupied: g.turn };
         return true;
@@ -1696,7 +1698,7 @@ var COTE;
         return true;
     }
     COTE.buyFood = buyFood;
-    COTE.production = (u, g) => Math.max(1, Math.round((Math.floor(u.population / 180) + 2 + (u.settlement?.buildings.hall ?? 0) + 2 * (u.settlement?.buildings.workshop ?? 0) + 4 * (u.settlement?.buildings.stonewrightHall ?? 0)) * (g && COTE.governmentOf(COTE.tribeOf(g, u)) === 'monarchy' ? 1.1 : 1) * (g ? COTE.governanceProductivity(g, u) : 1)));
+    COTE.production = (u, g) => Math.max(1, Math.round((Math.floor(u.population / 180) + 2 + (u.settlement?.buildings.hall ?? 0) + 2 * (u.settlement?.buildings.workshop ?? 0) + 4 * (u.settlement?.buildings.stonewrightHall ?? 0)) * (g && COTE.governmentOf(COTE.tribeOf(g, u)) === 'monarchy' ? 1.1 : 1) * (g ? COTE.governanceProductivity(g, u) * (1 + (COTE.tribeOf(g, u).research.completed.includes('woodcraft') ? .10 : 0) + (COTE.tribeOf(g, u).research.completed.includes('craftGuilds') ? .10 : 0)) : 1)));
     COTE.upkeepFor = (u) => Math.ceil(u.population / (u.kind === 'chariot' ? 6 : u.kind === 'obsidianHero' ? 5 : u.kind === 'clanChampions' ? 10 : u.kind === 'militia' ? 50 : 25));
     function economyTurn(g) {
         if (!COTE.economy(g))
@@ -1709,7 +1711,7 @@ var COTE;
             }
         for (const u of g.units)
             if (u.settlement && u.population > 0 && !u.settlement.occupiedBy) {
-                const gain = Math.floor((Math.floor(u.population / 80) + (u.settlement.buildings.hall ?? 0) * 2 + (u.settlement.buildings.market ?? 0) * 3 + (u.settlement.buildings.merchantGuild ?? 0) * 6) * COTE.governanceTax(g, u));
+                const gain = Math.floor((Math.floor(u.population / 80) + (u.settlement.buildings.hall ?? 0) * 2 + (u.settlement.buildings.market ?? 0) * 3 + (u.settlement.buildings.merchantGuild ?? 0) * 6) * COTE.governanceTax(g, u) * (COTE.tribeOf(g, u).research.completed.includes('accounting') ? 1.10 : 1));
                 const a = COTE.treasuryOf(COTE.tribeOf(g, u));
                 a.income += gain;
                 a.gold += gain;
@@ -1839,9 +1841,14 @@ var COTE;
         if (g.units.some(v => v.tile === tile && v.tribeId !== u.tribeId && v.population > 0))
             return 'Foreign forces occupy this tile';
         const b = g.buildings[tile], d = g.districts?.[tile];
-        if (b?.owner === u.tribeId && !COTE.sacredBuilding(g, tile) || d?.city === u.id && d.work <= 0)
+        if (b && COTE.isMonument(b.kind))
+            return 'Great monuments are protected historical sites';
+        const herd = g.herds?.[tile], mine = g.obsidianSites?.[tile], post = g.tradePosts?.[tile];
+        if ([b, herd, mine, post].some(v => v && v.owner !== null && v.owner !== u.tribeId) || d && d.city !== u.id)
+            return 'Foreign-owned infrastructure cannot be demolished';
+        if (b || d?.city === u.id && d.work <= 0 || herd?.owner === u.tribeId || mine?.owner === u.tribeId || post)
             return '';
-        return 'No removable completed non-sacred improvement';
+        return 'No removable completed improvement';
     }
     COTE.demolitionBlock = demolitionBlock;
     function demolishCityImprovement(g, u, tile) {
@@ -1849,12 +1856,28 @@ var COTE;
             return false;
         const b = g.buildings[tile];
         if (b) {
-            delete g.buildings[tile];
-            delete g.repairs?.[tile];
             u.food += b.food;
+            b.food = 0;
+            COTE.removeStructure(g, b, u.tribeId);
         }
         if (g.districts?.[tile]?.city === u.id)
             delete g.districts[tile];
+        const herd = g.herds?.[tile];
+        if (herd?.owner === u.tribeId) {
+            if (herd.kind === 'horses' && herd.stock) {
+                const stock = COTE.commerceOf(COTE.tribeOf(g, u)).available, n = Math.min(herd.stock, Math.max(0, 120 - stock.horses));
+                stock.horses += n;
+                herd.stock -= n;
+            }
+            herd.owner = null;
+        }
+        const mine = g.obsidianSites?.[tile];
+        if (mine?.owner === u.tribeId) {
+            mine.owner = null;
+            mine.demolished = true;
+        } // Retain depletion history.
+        if (g.tradePosts?.[tile])
+            delete g.tradePosts[tile];
         COTE.capStores(g, u);
         COTE.log(g, u.name + ' cleared an improvement at hex ' + (g.tiles[tile].q + 1) + ', ' + (g.tiles[tile].r + 1) + '.');
         return true;
@@ -2103,7 +2126,7 @@ var COTE;
                     continue;
                 }
                 h.lastTurn = g.turn;
-                const amount = Math.max(0, Math.min(Math.floor((h.kind === 'sheep' ? 35 : h.kind === 'cattle' ? 50 : 22) * (g.config.continuous && u.kind === 'pastoralBand' ? 1.5 : 1)), COTE.unitCapacity(g, u) - u.food));
+                const amount = Math.max(0, Math.min(Math.floor((h.kind === 'sheep' ? 35 : h.kind === 'cattle' ? 50 : 22) * (g.config.continuous && u.kind === 'pastoralBand' ? 1.5 : 1) * (COTE.tribeOf(g, u).research.completed.includes('animalHusbandry') ? 1.20 : 1)), COTE.unitCapacity(g, u) - u.food));
                 u.food += amount;
                 g.ledger.produced += amount;
                 COTE.noteNationalFlow(g, u.tribeId, 'food', 'production', amount);
@@ -2165,7 +2188,7 @@ var COTE;
     COTE.autonomyPolicy = (u) => u.settlement?.governance?.local ?? 'centralised';
     function governmentCapacity(g, u) {
         const t = COTE.tribeOf(g, u), b = u.settlement?.buildings ?? {};
-        return 5000 + (t.research.completed.includes('administration') ? 2500 : 0) + (t.research.completed.includes('urban') ? 2500 : 0) + 2500 * (b.administrativeCentre ?? 0) + 750 * (b.hall ?? 0) + 1000 * (b.eldersCouncil ?? 0) + (COTE.autonomyPolicy(u) === 'autonomous' ? 2500 : 0);
+        return 5000 + (t.research.completed.includes('administration') ? 2500 : 0) + (t.research.completed.includes('urban') ? 2500 : 0) + 2500 * (b.administrativeCentre ?? 0) + 750 * (b.hall ?? 0) + 1000 * (b.eldersCouncil ?? 0) + (COTE.autonomyPolicy(u) === 'autonomous' ? 2500 : 0) + (t.research.completed.includes('civicLaw') ? 1500 : 0) + (COTE.hasPractice(t, 'ancestralLaw') ? 1500 : 0);
     }
     COTE.governmentCapacity = governmentCapacity;
     function populationPressure(n) {
@@ -2695,11 +2718,11 @@ var COTE;
     const has = (t, id) => t.research.completed.includes(id);
     const building = (u, id) => u.settlement?.buildings[id] ?? 0;
     function settlementHousing(g, u) {
-        return COTE.farmerRules(g).baseHousing + COTE.districtCapacity(g, u, 'homes') + building(u, 'housing') * (has(COTE.tribeOf(g, u), 'urban') ? 620 : has(COTE.tribeOf(g, u), 'mudbrick') ? 460 : 300);
+        return COTE.farmerRules(g).baseHousing + COTE.districtCapacity(g, u, 'homes') + building(u, 'housing') * (has(COTE.tribeOf(g, u), 'urban') ? 620 : has(COTE.tribeOf(g, u), 'mudbrick') ? 460 : 300) + building(u, 'housing') * (has(COTE.tribeOf(g, u), 'plannedHousing') ? 100 : 0);
     }
     COTE.settlementHousing = settlementHousing;
     function settlementFoodCapacity(g, u) {
-        return Math.max(COTE.farmerRules(g).baseStorage, u.settlement?.foundingStorage ?? 0) + building(u, 'granary') * 500 + building(u, 'communalGranary') * 900 + building(u, 'pottery') * 110 + (has(COTE.tribeOf(g, u), 'granaries') ? 250 : 0) + COTE.cityRuralStorage(g, u);
+        return Math.max(COTE.farmerRules(g).baseStorage, u.settlement?.foundingStorage ?? 0) + building(u, 'granary') * 500 + building(u, 'communalGranary') * 900 + building(u, 'pottery') * 110 + (has(COTE.tribeOf(g, u), 'granaries') ? 250 : 0) + COTE.cityRuralStorage(g, u) + (has(COTE.tribeOf(g, u), 'sealedStorage') ? 500 : 0);
     }
     COTE.settlementFoodCapacity = settlementFoodCapacity;
     function settlementFields(g, u) {
@@ -2718,7 +2741,7 @@ var COTE;
         const climate = .84 + (COTE.hash(g.seed + ':harvest:' + u.tile + ':' + g.turn) % 35) / 100;
         const water = t.river ? .12 : 0;
         const workforce = Math.min(u.population, fields);
-        const productivity = 1.02 + .34 * t.fertility + water + (has(owner, 'polished') ? .08 : 0) + (has(owner, 'labor') ? .09 : 0)
+        const productivity = 1.02 + .34 * t.fertility + water + (has(owner, 'polished') ? .08 : 0) + (has(owner, 'labor') ? .09 : 0) + (has(owner, 'seedSelection') ? .12 : 0) + (has(owner, 'cropRotation') ? .10 : 0)
             + Math.min(.3, .08 * building(u, 'irrigation')) + COTE.cultureModifier(g, owner, 'agriculture') + COTE.faithModifier(g, owner, 'ordinary food');
         return workforce * productivity * climate;
     }
@@ -3233,7 +3256,7 @@ var COTE;
         }
         const comfort = 1 / (1 + Math.max(0, crowd - .75) ** 2 * 4);
         if (!shortage)
-            u.birthProgress += u.population * r.farmGrowth * (1 + COTE.settlementBirthBonus(u)) * comfort * (1 + COTE.faithModifier(g, t, 'growth') + COTE.cultureModifier(g, t, 'growth'))
+            u.birthProgress += u.population * r.farmGrowth * (g.config.continuous ? 1.25 : 1) * (has(t, 'waterManagement') ? 1.12 : 1) * (1 + COTE.settlementBirthBonus(u)) * comfort * (1 + COTE.faithModifier(g, t, 'growth') + COTE.cultureModifier(g, t, 'growth'))
                 * COTE.lineageModifiers(g, { ...t, lineage: COTE.settlementLineage(g, u) }).growth * (has(t, 'sanitation') ? 1.12 : 1) * (1 - s.unrest * .45);
         const births = Math.floor(u.birthProgress);
         u.birthProgress -= births;
@@ -3386,11 +3409,24 @@ var COTE;
         { id: "obsidianWork", name: "Obsidian Working", requires: "Polished Stone Tools and an observed obsidian outcrop", benefit: "Unlocks finite two-per-turn extraction and Obsidian Spearmen" },
         { id: "luxuries", name: "Fine Crafts", requires: "Pottery and Weaving", benefit: "Each operating pottery workshop makes one Luxury Good per turn" },
         { id: "chariots", name: "Chariots", requires: "Seasonal Herding, Weaving, and horse exposure", benefit: "Unlocks horse-drawn units using six Horses" },
-        { "id": "urban", "name": "Urban Organisation", "requires": "Village Administration and Granary Construction", "benefit": "Housing supports 620 people per building" }
+        { "id": "urban", "name": "Urban Organisation", "requires": "Village Administration and Granary Construction", "benefit": "Housing supports 620 people per building" },
+        { "id": "seedSelection", "name": "Seed Selection", "requires": "Crop Cultivation, Plant Knowledge and cereals", "benefit": "+0.12 Food per agricultural worker" },
+        { "id": "cropRotation", "name": "Crop Rotation", "requires": "Seed Selection and Irrigation", "benefit": "+0.10 Food per agricultural worker" },
+        { "id": "waterManagement", "name": "Water Management", "requires": "Irrigation, Primitive Sanitation and waterways", "benefit": "+12% settled birth rate" },
+        { "id": "sealedStorage", "name": "Sealed Storage", "requires": "Granary Construction and Pottery", "benefit": "+500 city Food storage" },
+        { "id": "woodcraft", "name": "Advanced Woodcraft", "requires": "Polished Stone Tools and timber", "benefit": "+10% city Production" },
+        { "id": "plannedHousing", "name": "Planned Housing", "requires": "Urban Organisation and Stone Masonry", "benefit": "+100 capacity per Housing building" },
+        { "id": "accounting", "name": "Clay Accounting", "requires": "Village Administration and Pottery", "benefit": "+10% city tax income" },
+        { "id": "civicLaw", "name": "Customary Law", "requires": "Urban Organisation and Clay Accounting", "benefit": "+1,500 governing capacity" },
+        { "id": "craftGuilds", "name": "Craft Specialisation", "requires": "Specialised Labour and Advanced Woodcraft", "benefit": "+10% city Production" },
+        { "id": "shieldCraft", "name": "Shield Making", "requires": "Weaving and Polished Stone Tools", "benefit": "+10% military defensive strength" },
+        { "id": "formationDrills", "name": "Formation Drill", "requires": "Specialised Labour, Defensive Architecture and Shield Making", "benefit": "+8% military attack and defence" },
+        { "id": "animalHusbandry", "name": "Selective Herding", "requires": "Seasonal Herding and livestock exposure", "benefit": "+20% Food from livestock pens" }
     ];
     COTE.technologies = [...COTE.foragerTechnologies, ...COTE.farmerTechnologies];
-    COTE.currentTechnologies = (g) => (COTE.farmersActive(g) ? COTE.technologies : COTE.continuousCampaign(g) ? COTE.technologies.filter(t => COTE.foragerTechnologies.some(x => x.id === t.id) || t.id === 'crops' || t.id === 'sedentary') : COTE.foragerTechnologies).filter(t => COTE.revised(g) || t.id !== 'rites' && t.id !== 'waters');
-    COTE.researchCosts = { rites: 18, waters: 18, stone: 18, fire: 18, preservation: 44, spears: 34, clothing: 33, shelters: 35, animal: 34, plant: 32, drying: 66, migration: 49, organisation: 42, monuments: 40, crops: 24, sedentary: 26, domestication: 29, hunting: 32, polished: 28, pottery: 25, weaving: 28, irrigation: 34, granaries: 36, mudbrick: 29, masonry: 41, herding: 35, pastoral: 41, fishing: 30, sanitation: 38, labor: 40, administration: 38, confederation: 45, defenses: 37, urban: 54, chariots: 52, obsidianWork: 29, luxuries: 33 };
+    const extendedResearch = COTE.farmerTechnologies.slice(-12).map(t => t.id);
+    COTE.currentTechnologies = (g) => (COTE.farmersActive(g) ? COTE.technologies : COTE.continuousCampaign(g) ? COTE.technologies.filter(t => COTE.foragerTechnologies.some(x => x.id === t.id) || t.id === 'crops' || t.id === 'sedentary') : COTE.foragerTechnologies).filter(t => (COTE.revised(g) || t.id !== 'rites' && t.id !== 'waters') && (g.config.continuous || !extendedResearch.some(id => id === t.id)));
+    COTE.researchCosts = { rites: 18, waters: 18, stone: 18, fire: 18, preservation: 44, spears: 34, clothing: 33, shelters: 35, animal: 34, plant: 32, drying: 66, migration: 49, organisation: 42, monuments: 40, crops: 24, sedentary: 26, domestication: 29, hunting: 32, polished: 28, pottery: 25, weaving: 28, irrigation: 34, granaries: 36, mudbrick: 29, masonry: 41, herding: 35, pastoral: 41, fishing: 30, sanitation: 38, labor: 40, administration: 38, confederation: 45, defenses: 37, urban: 54, chariots: 52, obsidianWork: 29, luxuries: 33, seedSelection: 85, cropRotation: 125, waterManagement: 135, sealedStorage: 95, woodcraft: 90, plannedHousing: 150, accounting: 110, civicLaw: 180, craftGuilds: 145, shieldCraft: 95, formationDrills: 160, animalHusbandry: 115 };
     COTE.researchEffects = { stoneYield: .05, fireProtection: .12, spearStrength: .20, spearHunt: 0, clothingRations: .12,
         shelterProtection: .18, animalHarvest: .15, plantHarvest: .15, migrationVision: 1, migrationTerrains: 5 };
     function newResearch(completed = []) {
@@ -3463,6 +3499,18 @@ var COTE;
             case 'luxuries': return completed.includes('pottery') && completed.includes('weaving');
             case 'chariots': return completed.includes('herding') && completed.includes('weaving') && !!e.horse;
             case 'urban': return completed.includes('administration') && completed.includes('granaries') && (true);
+            case 'seedSelection': return !!c.continuous && completed.includes('crops') && completed.includes('plant') && !!e.cereals;
+            case 'cropRotation': return !!c.continuous && completed.includes('seedSelection') && completed.includes('irrigation') && true;
+            case 'waterManagement': return !!c.continuous && completed.includes('irrigation') && completed.includes('sanitation') && !!e.waterway;
+            case 'sealedStorage': return !!c.continuous && completed.includes('granaries') && completed.includes('pottery') && true;
+            case 'woodcraft': return !!c.continuous && completed.includes('polished') && e.timber;
+            case 'plannedHousing': return !!c.continuous && completed.includes('urban') && completed.includes('masonry') && true;
+            case 'accounting': return !!c.continuous && completed.includes('administration') && completed.includes('pottery') && true;
+            case 'civicLaw': return !!c.continuous && completed.includes('urban') && completed.includes('accounting') && true;
+            case 'craftGuilds': return !!c.continuous && completed.includes('labor') && completed.includes('woodcraft') && true;
+            case 'shieldCraft': return !!c.continuous && completed.includes('weaving') && completed.includes('polished') && true;
+            case 'formationDrills': return !!c.continuous && completed.includes('labor') && completed.includes('defenses') && completed.includes('shieldCraft') && true;
+            case 'animalHusbandry': return !!c.continuous && completed.includes('herding') && !!e.livestock;
             case 'migration': return (completed.includes('animal') || completed.includes('plant')) && e.terrains.length >= c.techEffects.migrationTerrains;
         }
     }
@@ -3500,8 +3548,9 @@ var COTE;
         return true;
     }
     COTE.selectResearch = selectResearch;
-    function researchOutput(g, t) { return (COTE.canResearch(t) ? g.config.researchRate : 0) * COTE.lineageModifiers(g, t).research * (COTE.governmentOf(t) === 'republic' ? 1.1 : 1) * (1 + (t.research.completed.includes('confederation') ? .05 : 0) + COTE.cultureModifier(g, t, 'research') + COTE.missionBuff(g, t, 'research')); }
+    function researchOutput(g, t) { return (COTE.canResearch(t) ? g.config.researchRate : 0) * COTE.lineageModifiers(g, t).research * (COTE.governmentOf(t) === 'republic' ? 1.1 : 1) * (1 + (t.research.completed.includes('confederation') ? .05 : 0) + COTE.cultureModifier(g, t, 'research') + COTE.missionBuff(g, t, 'research') + (COTE.hasPractice(t, 'ancestralWisdom') ? .10 : 0)); }
     COTE.researchOutput = researchOutput;
+    function coteLateResearch(g) { return g.config.continuous && COTE.farmersActive(g) ? ['seedSelection', 'cropRotation', 'waterManagement', 'sealedStorage', 'woodcraft', 'plannedHousing', 'accounting', 'civicLaw', 'craftGuilds', 'shieldCraft', 'formationDrills', 'animalHusbandry'] : []; }
     function advanceResearch(g, t) {
         if (!COTE.canResearch(t))
             return;
@@ -3521,7 +3570,7 @@ var COTE;
                 war: ['polished', 'obsidianWork', 'weaving', 'chariots'], defence: ['defenses', 'polished']
             };
             const strategy = COTE.farmersActive(g) && t.strategy ? tracks[t.strategy.kind] ?? [] : [];
-            r.active = [...strategy, ...era, ...(COTE.continuousCampaign(g) && !COTE.farmersActive(g) ? ['crops', 'sedentary'] : []), ...(COTE.revised(g) ? ['rites', 'shelters', 'waters'] : []), ...preferred, ...priority].find(id => eligibleResearch(t, id, g.config)) ?? null;
+            r.active = [...strategy, ...era, ...(COTE.continuousCampaign(g) && !COTE.farmersActive(g) ? ['crops', 'sedentary'] : []), ...(COTE.revised(g) ? ['rites', 'shelters', 'waters'] : []), ...preferred, ...priority, ...(coteLateResearch(g))].find(id => eligibleResearch(t, id, g.config)) ?? null;
         }
         const next = (r.fraction ?? 0) + researchOutput(g, t);
         r.points += Math.floor(next + 1e-9);
@@ -5724,8 +5773,18 @@ var COTE;
         healing: { name: 'Sacred Healing', root: 'nature', era: 1, cost: 65, requires: 'stewardship', description: 'Unlock Healing Sanctuary: 15% fewer starvation deaths and +1 Religion per turn.' },
         harvest: { name: 'Harvest Covenant', root: 'fertility', era: 1, cost: 65, requires: 'seasonal', description: 'Unlock Harvest Sanctuary: +80 Food and +1 Religion per turn.' },
         guardians: { name: 'Consecrated Guardians', root: 'warfare', era: 1, cost: 65, requires: 'oath', description: 'Unlock Temple Guards: 1.24 attack and 1.42 defence per soldier.' },
+        ancestralWisdom: { name: 'Oral Tradition', root: 'ancestor', era: 1, cost: 120, requires: 'ancestorsHall', description: '+10% Science output.' },
+        ancestralLaw: { name: 'Sacred Law', root: 'ancestor', era: 1, cost: 210, requires: 'ancestralWisdom', description: '+1,500 city governing capacity.' },
+        natureBalance: { name: 'Sacred Groves', root: 'nature', era: 1, cost: 120, requires: 'healing', description: '+8% ordinary Food.' },
+        natureMedicine: { name: 'Herbal Rites', root: 'nature', era: 1, cost: 210, requires: 'natureBalance', description: '+10% population growth.' },
+        fertilityRites: { name: 'Rites of Birth', root: 'fertility', era: 1, cost: 120, requires: 'harvest', description: '+10% population growth.' },
+        fertilityAbundance: { name: 'Festival of Abundance', root: 'fertility', era: 1, cost: 210, requires: 'fertilityRites', description: '+10% ordinary Food.' },
+        warriorVows: { name: 'Warrior Vows', root: 'warfare', era: 1, cost: 120, requires: 'guardians', description: '+10% defensive strength.' },
+        warriorOrder: { name: 'Sacred Brotherhood', root: 'warfare', era: 1, cost: 210, requires: 'warriorVows', description: '+8% combat strength.' },
     };
     COTE.practiceIds = Object.keys(COTE.practices);
+    function religionLevel(t) { return t.religion.faithId === null ? 0 : 1 + (t.religion.practices ?? []).length; }
+    COTE.religionLevel = religionLevel;
     function hasPractice(t, id) { return (t.religion.practices ?? []).includes(id); }
     COTE.hasPractice = hasPractice;
     function practiceBlock(g, t, id) {
@@ -5775,7 +5834,7 @@ var COTE;
         if (!faith)
             return 0;
         const e = g.config.doctrines[faith.doctrine].effect;
-        return (e.stat === stat ? e.amount / (e.unit === 'percent' ? 100 : 1) : 0) + (stat === 'ordinary food' && hasPractice(t, 'seasonal') ? .10 : stat === 'defense' && hasPractice(t, 'oath') ? .10 : 0);
+        return (e.stat === stat ? e.amount / (e.unit === 'percent' ? 100 : 1) : 0) + (stat === 'ordinary food' && hasPractice(t, 'seasonal') ? .10 : stat === 'defense' && hasPractice(t, 'oath') ? .10 : 0) + (stat === 'ordinary food' ? (hasPractice(t, 'natureBalance') ? .08 : 0) + (hasPractice(t, 'fertilityAbundance') ? .10 : 0) : 0) + (stat === 'growth' && (hasPractice(t, 'natureMedicine') || hasPractice(t, 'fertilityRites')) ? .10 : 0) + (stat === 'defense' && hasPractice(t, 'warriorVows') ? .10 : 0) + (stat === 'combat' && hasPractice(t, 'warriorOrder') ? .08 : 0);
     }
     COTE.faithModifier = faithModifier;
     function religiousOutput(g, u) {
@@ -8951,7 +9010,7 @@ var COTE;
         const societal = 1 + (tribe.luxuryRelief ?? 0) * .06 + COTE.missionBuff(g, tribe, 'combat') + (defending ? COTE.missionBuff(g, tribe, 'defense') : 0) + COTE.faithModifier(g, tribe, 'combat') + COTE.cultureModifier(g, tribe, 'combat') + (defending ? COTE.cultureModifier(g, tribe, 'defense') + COTE.faithModifier(g, tribe, 'defense') : 0);
         const veteran = 1 + Math.min(.24, (t.veteran ?? 0) * .08);
         const guarded = defending && t.order?.kind === 'guard' ? (COTE.farmersActive(g) ? 1.15 : 1.12) : 1;
-        const technology = tribe.research.completed.includes('spears') ? 1 + c.techEffects.spearStrength : 1;
+        const technology = (tribe.research.completed.includes('spears') ? 1 + c.techEffects.spearStrength : 1) * (1 + (COTE.isMilitary(t) && defending && tribe.research.completed.includes('shieldCraft') ? .10 : 0) + (COTE.isMilitary(t) && tribe.research.completed.includes('formationDrills') ? .08 : 0));
         const available = warriors(t, c);
         const unit = tacticalUnitFactor(g, t, defending);
         const strength = available * unit * readiness * terrain * societal * technology * veteran * guarded * COTE.lineageModifiers(g, tribe).combat;
@@ -9001,7 +9060,11 @@ var COTE;
         const exits = COTE.neighbors(loser.tile, c.width, c.height).filter(tile => COTE.movementCost(g.tiles[tile], c) <= COTE.movementAllowance(g, loser) && !g.units.some(u => u.population > 0 && u.tile === tile));
         const decisive = rules.loserLoss > 0 && winnerStrength >= loserStrength * (rules.decisiveRatio ?? COTE.defaults.combat.decisiveRatio);
         const decisiveShare = exits.length === 0 ? rules.corneredLoss ?? COTE.defaults.combat.corneredLoss : rules.decisiveLoss ?? COTE.defaults.combat.decisiveLoss;
-        const loserDeaths = ranged ? (win ? losses(defender, rules.loserLoss) : 0) : Math.min(loser.population, Math.max(rules.loserLoss > 0 ? 1 : 0, losses(loser, rules.loserLoss), decisive && !loser.settlement ? Math.ceil(loser.population * decisiveShare) : 0));
+        // Organised armies can eliminate badly outmatched mobile opponents instead of chipping away forever.
+        const pursuit = g.config.continuous && COTE.farmersActive(g) && !ranged && COTE.isMilitary(winner) && !loser.settlement && rules.loserLoss > 0 && decisive;
+        const finish = pursuit && (loser.population <= Math.max(20, Math.floor(warriors(winner, c) * .20)) || winnerStrength >= loserStrength * 3);
+        const pressure = g.config.continuous && COTE.farmersActive(g) && !loser.settlement && COTE.isMilitary(winner) && rules.loserLoss > 0 && (!ranged || win && !COTE.isMilitary(loser)) ? Math.max(1, Math.floor(warriors(winner, c) * rules.loserLoss * .35)) : 0;
+        const loserDeaths = ranged ? (win ? Math.min(defender.population, Math.max(rules.loserLoss > 0 ? 1 : 0, losses(defender, rules.loserLoss), pressure)) : 0) : Math.min(loser.population, Math.max(rules.loserLoss > 0 ? 1 : 0, losses(loser, rules.loserLoss), pressure, finish ? loser.population : decisive && !loser.settlement ? Math.ceil(loser.population * decisiveShare) : 0));
         winner.population -= winnerDeaths;
         loser.population -= loserDeaths;
         for (const [unit, casualties, maximum] of [[winner, winnerDeaths, 1], [loser, loserDeaths, 2]])
@@ -12706,7 +12769,7 @@ var COTE;
                     }
                     if (herd?.owner != null && visible.has(t.id))
                         COTE.drawHerdImprovement(c, herd.kind, x + s * .02, y + s * .02, s * .92);
-                    if (extraction && visible.has(t.id))
+                    if (extraction?.owner != null && visible.has(t.id))
                         COTE.drawObsidianExtraction(c, x + s * .02, y + s * .01, s * .90);
                 }
                 if (!g.explored[t.id])
@@ -14288,13 +14351,14 @@ var COTE;
                 return button;
             }
             if (faith) {
-                body.append(line('Religious development — build institutions within your founding faith'));
+                body.append(line('Religious development · Level ' + COTE.religionLevel(t) + ' / 5 — build institutions within your founding faith'));
+                let tier = 1;
                 for (const id of COTE.practiceIds) {
                     const p = COTE.practices[id];
                     if (p.root !== faith.doctrine)
                         continue;
                     const block = COTE.practiceBlock(game, t, id), section = document.createElement('section');
-                    section.append(line(p.name + ' · ' + (p.era ? 'Stone Age' : 'Hunter-Gatherer') + ' · ' + p.cost + ' Religion'), line(p.description), line(block || 'Available'), control('Adopt development', () => COTE.adoptPractice(game, t, id), block));
+                    section.append(line('Level ' + (++tier) + ' · ' + p.name + ' · ' + (p.era ? 'Stone Age' : 'Hunter-Gatherer') + ' · ' + p.cost + ' Religion'), line(p.description), line(block || 'Available'), control('Adopt development', () => COTE.adoptPractice(game, t, id), block));
                     body.append(section);
                 }
             }
@@ -14359,23 +14423,29 @@ var COTE;
                 } };
                 return b;
             };
-            const identified = partners.filter(p => COTE.tribePopulation(game, p.id) > 0);
+            const identified = partners.filter(p => COTE.tribePopulation(game, p.id) > 0).sort((a, b) => a.name.localeCompare(b.name));
+            if (tradeOnly && !identified.length)
+                group.append(line('No nations currently in diplomatic contact. Approach a border, establish an embassy or connect to a trade route.'));
             const partner = select(identified.map(t => [String(t.id), t.name]), 'Commercial partner');
             const good = select(COTE.marketGoods.map(k => [k, k === 'luxury' ? 'Luxury Goods' : k]), 'Trade goods');
             const direction = select([['buy', 'Buy'], ['sell', 'Sell']], 'Trade direction');
-            const frequency = select([['0', 'Immediate exchange'], ['5', 'Every five turns'], ['10', 'Every ten turns']], 'Delivery frequency');
+            const frequency = select([['0', 'Immediate exchange (local only)'], ['5', 'Every five turns'], ['10', 'Every ten turns']], 'Delivery frequency');
+            frequency.value = '5';
             const quantity = document.createElement('input');
             quantity.type = 'number';
             quantity.min = '1';
             quantity.value = '5';
             quantity.setAttribute('aria-label', 'Quantity per delivery');
             const quote = line(''), stockQuote = line('');
+            const form = document.createElement('section');
+            form.setAttribute('aria-label', 'Make a trade offer');
             const writeQuote = () => {
                 const buyer = direction.value === 'buy' ? ourId : +partner.value;
                 quote.textContent = buyer
                     ? COTE.tradePrice(game, buyer, good.value, Math.max(1, Number(quantity.value) || 1)) + ' Gold per delivery at the current price. Recurring proposals last 40 turns.' : '';
                 const id = +partner.value;
-                stockQuote.textContent = COTE.marketGoods.map(k => { const n = COTE.tradeAvailability(game, ourId, id, k, +frequency.value); return k + ': ' + (n === null ? 'not quoted' : n); }).join(' · ');
+                const n = direction.value === 'buy' ? COTE.tradeAvailability(game, ourId, id, good.value, +frequency.value) : COTE.tradeAvailability(game, id, ourId, good.value, +frequency.value);
+                stockQuote.textContent = 'Available to sell: ' + (n === null ? 'No exchange channel for this delivery method' : n) + ' ' + good.value;
             };
             const update = document.createElement('input');
             update.type = 'checkbox';
@@ -14386,10 +14456,39 @@ var COTE;
             mapLabel.append(update, ' Show trade routes');
             group.append(mapLabel);
             if (identified.length) {
-                group.append(partner, direction, good, quantity, frequency, quote, stockQuote, action('Propose exchange', () => {
+                if (tradeOnly) {
+                    const label = document.createElement('h3');
+                    label.textContent = 'Market · Available export stocks';
+                    group.append(label, line('Choose a resource to prepare an offer. Stocks are sellable amounts after AI food reserves, not guaranteed deliveries.'));
+                    for (const nation of identified) {
+                        const card = document.createElement('section');
+                        card.style.cssText = 'border:1px solid #746c52;border-radius:7px;padding:9px;margin:8px 0';
+                        const name = document.createElement('strong');
+                        name.textContent = nation.name;
+                        card.append(name);
+                        const goods = document.createElement('div');
+                        goods.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin:6px 0';
+                        for (const k of COTE.marketGoods) {
+                            const amount = COTE.tradeAvailability(game, ourId, nation.id, k, 5), b = document.createElement('button');
+                            b.textContent = (k === 'luxury' ? 'Luxury Goods' : k[0].toUpperCase() + k.slice(1)) + ' ' + (amount === null ? '—' : amount);
+                            b.disabled = amount === null || amount <= 0;
+                            b.onclick = () => { partner.value = String(nation.id); direction.value = 'buy'; good.value = k; frequency.value = '5'; quantity.value = String(Math.min(5, amount ?? 0)); writeQuote(); form.scrollIntoView({ block: 'nearest' }); quantity.focus(); };
+                            goods.append(b);
+                        }
+                        const sell = document.createElement('button');
+                        sell.textContent = 'Offer to sell';
+                        sell.onclick = () => { partner.value = String(nation.id); direction.value = 'sell'; frequency.value = '5'; writeQuote(); form.scrollIntoView({ block: 'nearest' }); quantity.focus(); };
+                        card.append(goods, sell);
+                        group.append(card);
+                    }
+                }
+                const heading = document.createElement('h3');
+                heading.textContent = 'Make a trade offer';
+                form.append(heading, partner, direction, good, quantity, frequency, quote, stockQuote, action('Propose exchange', () => {
                     const id = +partner.value, buy = direction.value === 'buy';
                     return COTE.proposeTrade(game, ourId, buy ? id : ourId, buy ? ourId : id, good.value, Number(quantity.value), +frequency.value);
                 }));
+                group.append(form);
                 for (const input of [partner, direction, good, quantity, frequency])
                     input.oninput = writeQuote;
                 writeQuote();
@@ -14974,7 +15073,7 @@ var COTE;
             const extraction = selected && visible.has(selected.id) ? game.obsidianSites?.[selected.id] : undefined;
             const herd = known ? game.herds?.[selected.id] : undefined;
             const resourceLabel = herd ? ' · ' + herd.kind + ' · Requires Seasonal Herding' + (visible.has(selected.id) && herd.owner !== null ? ' · Improved' : '') : '';
-            $('tile-resources').textContent = extraction ? 'Obsidian extraction · ' + (extraction.owner === null ? 'Abandoned' : game.tribes[extraction.owner].name) + ' · ' + extraction.stock + ' remaining · up to 2 per turn' : known ? ([...selected.resources, COTE.feature(selected, 'obsidian') ? 'Obsidian · requires Obsidian Working' : ''].filter(Boolean).join(' · ') + resourceLabel || 'None known') : '—';
+            $('tile-resources').textContent = extraction ? 'Obsidian extraction · ' + (extraction.demolished ? 'Mine removed' : extraction.owner === null ? 'Abandoned' : game.tribes[extraction.owner].name) + ' · ' + extraction.stock + ' remaining · up to 2 per turn' : known ? ([...selected.resources, COTE.feature(selected, 'obsidian') ? 'Obsidian · requires Obsidian Working' : ''].filter(Boolean).join(' · ') + resourceLabel || 'None known') : '—';
             const cost = known ? COTE.movementCost(selected, game.config) : Infinity;
             $('tile-detail').textContent = known ? `${game.origin?.tile === selected.id ? 'Garden of Eden · Shared founding region · ' : ''}${COTE.terrainProductionText(game, selected, visible.has(selected.id))} · ${selected.river ? 'River · ' : ''}${selected.iceBridge && !COTE.farmersActive(game) ? 'Crossing closes when civilization begins · ' : ''}${Number.isFinite(cost) ? cost + ' MP' : 'Impassable'} · Fertility ${Math.round(selected.fertility * 100)}%${COTE.farmersActive(game) && COTE.agriculturalLand(selected) ? selected.river ? ' · Irrigable floodplain' : ' · Cultivable land' : ''} · Elevation ${Math.round(selected.elevation * 100)}%` : 'Explore nearby land to reveal it.';
             $('tile-title').title = $('tile-detail').textContent + ' · ' + $('deposit-estimate').textContent;
@@ -15062,10 +15161,15 @@ var COTE;
                     info.textContent += `${info.textContent ? ' · ' : ''}${herd.kind} pen · ${city.settlement?.occupiedBy ? 'Inactive while occupied' : '+' + (herd.kind === 'sheep' ? 35 : herd.kind === 'cattle' ? 50 : 22) + ' Food/turn' + (herd.kind === 'horses' ? ' · +1 Horse/turn until herd reaches 18' : '')}`;
                 if (extraction?.owner === city.tribeId)
                     info.textContent += `${info.textContent ? ' · ' : ''}Obsidian mine · ${city.settlement?.occupiedBy ? 'Inactive while occupied' : Math.min(2, extraction.stock) + ' Obsidian/turn potential'} · ${extraction.stock} remaining`;
-                if (COTE.controlledUnit(game, city) && (structure || district) && !COTE.demolitionBlock(game, city, selected.id)) {
+                if (COTE.controlledUnit(game, city) && (structure || district || herd?.owner === city.tribeId || extraction?.owner === city.tribeId || game.tradePosts?.[selected.id])) {
                     const button = document.createElement('button');
                     button.textContent = 'Remove improvement';
-                    button.onclick = () => { if (window.confirm('Remove this improvement permanently? No construction materials refunded; excess food may spoil.') && COTE.demolishCityImprovement(game, city, selected.id))
+                    const blocked = COTE.demolitionBlock(game, city, selected.id);
+                    button.disabled = !!blocked;
+                    button.title = blocked;
+                    if (blocked)
+                        $('building-actions').append(line(blocked));
+                    button.onclick = () => { if (window.confirm((COTE.sacredBuilding(game, selected.id) ? 'Remove this sacred site and permanently lose its religious and scientific benefits? ' : 'Remove this improvement permanently? ') + 'No construction materials refunded; excess food may spoil.') && COTE.demolishCityImprovement(game, city, selected.id))
                         refresh(); };
                     $('building-actions').append(button);
                 }
